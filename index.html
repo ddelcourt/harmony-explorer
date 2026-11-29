@@ -6,18 +6,20 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>Jazz Harmony Engine</title>
+    <title>Harmony Explorer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=dark_mode,fullscreen,fullscreen_exit,light_mode,tune" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=cadence,dark_mode,fullscreen,fullscreen_exit,light_mode,tune" />
     <link rel="stylesheet" href="./assets/css/styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   </head>
   <body class="bus-collapsed">
     <div class="top-actions">
+      <button id="osc-toggle" aria-label="Toggle oscilloscope" title="Show oscilloscope"><span class="material-symbols-outlined">cadence</span></button>
       <button id="theme-toggle" aria-label="Toggle theme" title="Switch to dark mode"><span class="material-symbols-outlined">dark_mode</span></button>
       <button id="fs-toggle" aria-label="Toggle fullscreen" title="Enter fullscreen"><span class="material-symbols-outlined">fullscreen</span></button>
       <button id="bus-toggle" aria-label="Toggle master bus" title="Show master bus"><span class="material-symbols-outlined">tune</span></button>
@@ -267,10 +269,10 @@
       <main>
         <div class="w">
           <header>
-            <h1>Jazz Harmony Engine <button class="tip" data-tip="Build any chord, see it on the keys, hear it voiced, and explore classic progressions.">i</button></h1>
+            <h1>Harmony Explorer<span id="h1-song-name"></span> <button class="tip" data-tip="Build any chord, see it on the keys, hear it voiced, and explore classic progressions.">i</button></h1>
           </header>
           <section>
-            <h2>Explore</h2>
+            <!-- <h2>Explore</h2> -->
             <div class="tabs" role="tablist">
               <button class="tab" role="tab" data-p="p1" aria-selected="true">
                 Chord dictionary</button
@@ -284,6 +286,9 @@
                 Save and load</button
               ><button class="tab" role="tab" data-p="p4" aria-selected="false">
                 Settings
+              </button
+              ><button class="tab" id="help-btn" role="tab" aria-selected="false">
+                Help
               </button>
             </div>
             <div id="p1">
@@ -390,6 +395,24 @@
                   >No soundfont loaded (SpessaSynth).</span
                 >
               </div>
+              <div id="vel-wrap">
+              <h3 style="margin: 20px 0 8px">Note Velocity <button class="tip" data-tip="These controls apply to SpessaSynth playback. Velocity factor scales the overall note velocity sent to the soundfont — raise it if SpessaSynth sounds too quiet. Random range adds per-note variation for a more human, expressive feel: the two thumbs set the lower and upper multipliers applied randomly to each note.">i</button></h3>
+              <div class="ar4">
+                <div class="sb">
+                  <label for="nv">Velocity factor <span id="nvv" class="v"></span></label>
+                  <input id="nv" type="range" min="0.3" max="2.5" step="0.05" value="1.85" />
+                </div>
+                <div class="sb">
+                  <label>Random range <span id="nvrv" class="v"></span></label>
+                  <div class="range2-wrap" role="group" aria-label="Velocity random range">
+                    <div class="range2-track"></div>
+                    <div id="nvr-fill" class="range2-fill"></div>
+                    <input id="nvlo" type="range" min="0.5" max="1.5" step="0.01" value="0.85" aria-label="Range low" />
+                    <input id="nvhi" type="range" min="0.5" max="1.5" step="0.01" value="1.15" aria-label="Range high" />
+                  </div>
+                </div>
+              </div>
+              </div>
               <div id="adsr-wrap">
               <h3 style="margin: 20px 0 8px">Envelope (ADSR) <button class="tip" data-tip="These controls only apply to the Built-in synth. SpessaSynth drives its own envelopes from the soundfont — the sliders have no effect while SpessaSynth is selected. Switch to Built-in in the Source menu above to use them. Attack is the fade-in time. Decay is how long the level takes to fall to the Sustain level. Sustain is the level held while the note lasts. Release is the fade-out after the note ends.">i</button></h3>
               <div class="adsr">
@@ -463,27 +486,54 @@
               </div><!-- /adsr-wrap -->
             </div>
             <div id="p5" hidden>
-              <h3>Save and load <button class="tip" data-tip="These saves hold your whole progression (chords, lengths and Kept chords) and the Generator settings. Your work is also saved automatically in this browser and restored when you return. You can keep named saves, or export and import a file.">i</button></h3>
-              <div class="gen">
-                <div>
-                  <label for="sn">Save name</label
-                  ><input id="sn" maxlength="40" placeholder="My progression" />
+              <h3>Save and load <button class="tip" data-tip="Your work is saved automatically in this browser and restored when you return. Use Save State to keep named snapshots, Export/Import for JSON project files, and the share tools to copy or download the sequence in other formats.">i</button></h3>
+
+              <div class="sl-wrap">
+                <!-- Shared name field -->
+                <div class="sl-name-row">
+                  <label for="sn">Name</label>
+                  <input id="sn" maxlength="40" placeholder="My progression" />
                 </div>
-                <div class="g">
-                  <button id="pb-copy">Copy Progression</button
-                  ><button id="sv" class="p">Save</button
-                  ><button id="ex">Export file</button
-                  ><button id="imb">Import file</button
-                  ><input
-                    id="im"
-                    type="file"
-                    accept=".json,application/json"
-                    hidden
-                  />
+
+                <!-- 1 · Presets -->
+                <div class="sl-group">
+                  <span class="sl-group-label">Presets</span>
+                  <div class="sl-row">
+                    <button id="sv" class="p">Save State</button>
+                  </div>
+                  <p class="m" id="ss" role="status"></p>
+                  <div id="sl"></div>
+                </div>
+
+                <!-- 2 · Project file -->
+                <div class="sl-group">
+                  <span class="sl-group-label">Project file</span>
+                  <div class="sl-row">
+                    <button id="ex">Export file</button>
+                    <button id="imb">Import file</button>
+                    <input id="im" type="file" accept=".json,application/json" hidden />
+                  </div>
+                </div>
+
+                <!-- 3 · Share -->
+                <div class="sl-group">
+                  <span class="sl-group-label">Share</span>
+                  <div class="sl-row">
+                    <button id="share-link">Share link</button>
+                    <button id="pb-copy">Copy Progression</button>
+                    <button id="midi-export-2">↓ MIDI</button>
+                    <button id="score-pdf-2">↓ Score PDF</button>
+                  </div>
+                </div>
+
+                <!-- 4 · Audio -->
+                <div class="sl-group">
+                  <span class="sl-group-label">Audio</span>
+                  <div class="sl-row">
+                    <button id="audio-export-2">↓ Export Audio</button>
+                  </div>
                 </div>
               </div>
-              <p class="m" id="ss" role="status" style="margin: 8px 0"></p>
-              <div id="sl"></div>
             </div>
             <div id="p4" hidden>
               <h3>Settings</h3>
@@ -503,7 +553,12 @@
             </div>
           </section>
           <section>
-            <h2>Score <button class="tip" data-tip="The current progression as played, on a grand staff: the bass note and lower voices on the bass staff, upper voices on the treble staff. Notes are written as they sound, with every alteration shown as an accidental. When an arpeggio, a phrase or funk is selected in Play mode, the notes are written as they are played. Funk hits carry a staccato dot, and the swing is not written.">i</button></h2>
+            <div class="sec-hd">
+              <h2>Score <button class="tip" data-tip="The current progression as played, on a grand staff: the bass note and lower voices on the bass staff, upper voices on the treble staff. Notes are written as they sound, with every alteration shown as an accidental. When an arpeggio, a phrase or funk is selected in Play mode, the notes are written as they are played. Funk hits carry a staccato dot, and the swing is not written.">i</button></h2>
+              <button id="midi-export" class="sec-hd-btn" title="Export progression as MIDI file">↓ MIDI</button>
+              <button id="audio-export" class="sec-hd-btn" title="Export progression as audio file">↓ Audio</button>
+              <button id="score-pdf" class="sec-hd-btn" title="Download score as PDF">↓ PDF</button>
+            </div>
             <div class="pw">
               <svg
                 id="sc"
@@ -597,10 +652,14 @@
           class="ib"
           aria-label="Play"
           aria-pressed="false"
-          title="Play"
+          title="Play / Pause"
         >
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <svg class="icon-play" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
             <path fill="currentColor" d="M8 5v14l11-7z" />
+          </svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="16" fill="currentColor" />
+            <rect x="14" y="4" width="4" height="16" fill="currentColor" />
           </svg></button
         ><button id="stop" class="ib" aria-label="Stop" title="Stop">
           <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
@@ -666,11 +725,14 @@
             <label for="pdn">Density</label
             ><select id="pdn">
               <option value="light">Light: mostly single notes</option>
-              <option value="medium" selected>
+              <option value="medium">
                 Medium: a mix of one to three notes
               </option>
-              <option value="full">Full: mostly two or three notes</option>
+              <option value="full" selected>Full: mostly two or three notes</option>
             </select>
+          </div>
+          <div>
+            <button id="rephrase" role="switch" aria-checked="false" class="seg-toggle" title="Generate a new phrase on every loop pass">Rephrase</button>
           </div>
         </div>
         <div id="pm-funk" class="opts" hidden>
@@ -704,6 +766,373 @@
         </div>
       </div>
     </div>
+    <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+      <div id="modal-box">
+        <p id="modal-title"></p>
+        <button id="modal-ok" autofocus>Ok</button>
+      </div>
+    </div>
+
+    <!-- ── Help overlay ───────────────────────────────────────────── -->
+    <div id="help-overlay" role="dialog" aria-modal="true" aria-label="User guide" hidden>
+      <nav class="help-nav">
+        <div class="help-nav-brand">
+          <strong>Harmony Explorer</strong>
+          <span>User Guide</span>
+        </div>
+        <ul id="help-nav-list">
+          <li><a href="#hs-start"><span class="hn-num">01</span>Getting started</a></li>
+          <li><a href="#hs-interface"><span class="hn-num">02</span>Interface overview</a></li>
+          <li><a href="#hs-chords"><span class="hn-num">03</span>Chord dictionary</a></li>
+          <li><a href="#hs-viz"><span class="hn-num">04</span>Visualizations</a></li>
+          <li><a href="#hs-prog"><span class="hn-num">05</span>Progression builder</a></li>
+          <li><a href="#hs-modes"><span class="hn-num">06</span>Play modes</a></li>
+          <li><a href="#hs-player"><span class="hn-num">07</span>Player controls</a></li>
+          <li><a href="#hs-wiki"><span class="hn-num">08</span>Progression wiki</a></li>
+          <li><a href="#hs-gen"><span class="hn-num">09</span>Generator</a></li>
+          <li><a href="#hs-synth"><span class="hn-num">10</span>Synth &amp; sound source</a></li>
+          <li><a href="#hs-bus"><span class="hn-num">11</span>Master bus</a></li>
+          <li><a href="#hs-save"><span class="hn-num">12</span>Save &amp; load</a></li>
+          <li><a href="#hs-export"><span class="hn-num">13</span>Export</a></li>
+          <li><a href="#hs-osc"><span class="hn-num">14</span>Oscilloscope</a></li>
+          <li><a href="#hs-settings"><span class="hn-num">15</span>Settings</a></li>
+          <li><a href="#hs-keys"><span class="hn-num">16</span>Keyboard shortcuts</a></li>
+          <li><a href="#hs-ref"><span class="hn-num">17</span>Chord symbol reference</a></li>
+        </ul>
+        <div class="help-nav-foot">
+          <button id="help-close">✕ Close guide</button>
+        </div>
+      </nav>
+
+      <div class="help-main" id="help-main">
+        <div class="help-content">
+
+          <!-- Hero -->
+          <div class="help-hero">
+            <div class="help-eyebrow">User Guide</div>
+            <h1>Harmony Explorer</h1>
+            <p>Build any jazz chord, hear it voiced, explore progressions, and export your ideas as MIDI or audio — all in the browser, no install required.</p>
+          </div>
+
+          <!-- 01 Getting Started -->
+          <section class="hs" id="hs-start">
+            <div class="hs-hd"><span class="hs-num">01</span><h2>Getting started</h2></div>
+            <h3>Running locally</h3>
+            <p>Harmony Explorer needs a local server because SpessaSynth's AudioWorklet requires a secure context. <code>localhost</code> qualifies.</p>
+            <ol class="hsteps">
+              <li>Open a terminal in the project folder.</li>
+              <li>Run <code>python3 -m http.server 8000</code></li>
+              <li>Open <code>http://localhost:8000</code> in your browser.</li>
+            </ol>
+            <div class="hc"><strong>Note:</strong> Opening <code>index.html</code> as a <code>file://</code> URL won't work for audio — the AudioWorklet is blocked.</div>
+            <h3>First use</h3>
+            <p>On first load, the app auto-downloads <strong>GeneralUser GS</strong> (~30 MB) for high-quality soundfont playback. A progress bar appears. To start immediately with no download, switch to the <strong>Built-in preview synth</strong> in the Synth tab.</p>
+            <p>All settings and progressions are saved automatically to <code>localStorage</code> and restored on every reload.</p>
+          </section>
+
+          <!-- 02 Interface Overview -->
+          <section class="hs" id="hs-interface">
+            <div class="hs-hd"><span class="hs-num">02</span><h2>Interface overview</h2></div>
+            <p>The app is divided into four zones:</p>
+            <dl class="hp">
+              <dt>Top bar</dt><dd>Oscilloscope · Dark mode · Fullscreen · Master bus · Help</dd>
+              <dt>Master bus</dt><dd>Collapsible sidebar — Reverb, Delay, Chorus, Compressor, Volume</dd>
+              <dt>Main panel</dt><dd>Tabs: Chord dictionary · Progression wiki · Generator · Synth · Save &amp; load · Settings</dd>
+              <dt>Visualizations</dt><dd>Score (grand staff), Piano, Guitar, Sequencer grid</dd>
+              <dt>Player bar</dt><dd>Play/Pause · Stop · Loop · BPM · Roll · Play mode · Chord buttons</dd>
+            </dl>
+            <div class="hc"><strong>Tip:</strong> Click the <strong>Tune</strong> icon (⚙) in the top right to toggle the master bus sidebar. The bus settings and all other parameters are saved automatically.</div>
+          </section>
+
+          <!-- 03 Chord Dictionary -->
+          <section class="hs" id="hs-chords">
+            <div class="hs-hd"><span class="hs-num">03</span><h2>Chord dictionary</h2></div>
+            <p>The <strong>Chord dictionary</strong> tab is where you build a chord. Choose a root and quality from the button grids, or type any chord symbol directly.</p>
+            <h3>Building a chord</h3>
+            <ol class="hsteps">
+              <li>Select a <strong>Root</strong> note (C, C#, D…).</li>
+              <li>Select a <strong>Quality</strong> (maj7, 7, m7, etc.).</li>
+              <li>The <strong>Chord symbol</strong> field updates automatically. Edit it to add extensions or alterations.</li>
+              <li>Press <strong>Hear chord</strong> to play it once.</li>
+            </ol>
+            <h3>Adding to your progression</h3>
+            <dl class="hp">
+              <dt>Hear chord</dt><dd>Plays the current chord once; does not change the progression.</dd>
+              <dt>Use as progression</dt><dd>Replaces the entire progression with this chord.</dd>
+              <dt>Add to progression</dt><dd>Appends this chord to the end of the progression.</dd>
+            </dl>
+            <h3>Chord symbol field</h3>
+            <p>Type any valid jazz symbol. Some examples:</p>
+            <div class="hpills">
+              <span class="hpill">Cmaj7</span><span class="hpill">CΔ7</span><span class="hpill">C-7</span><span class="hpill">Cø7</span><span class="hpill">C°7</span>
+              <span class="hpill">C7#9</span><span class="hpill">C13b9</span><span class="hpill">C7alt</span><span class="hpill">C/E</span>
+            </div>
+            <p>See <a href="#hs-ref">section 17</a> for the full chord symbol reference.</p>
+            <p>Below the input controls, a table shows the full breakdown: root, quality, extensions, intervals, and each note's function.</p>
+          </section>
+
+          <!-- 04 Visualizations -->
+          <section class="hs" id="hs-viz">
+            <div class="hs-hd"><span class="hs-num">04</span><h2>Visualizations</h2></div>
+            <p>The right panel shows four live SVG visualizations of the currently displayed chord.</p>
+            <dl class="hp">
+              <dt>Piano keyboard</dt><dd>Highlights the voicing notes. Each note is labeled with its interval role (R, 3, 5, 7, 9…). The bass note is shaded differently.</dd>
+              <dt>Score</dt><dd>Treble and bass clef grand staff showing the full progression as notation. The current chord is highlighted. Notes are spelled according to tonal function.</dd>
+              <dt>Guitar fretboard</dt><dd>A six-string standard-tuning fretboard showing a playable guitar voicing with interval labels. A tab view is shown above the diagram.</dd>
+              <dt>Sequencer grid</dt><dd>The progression as a beat grid. Click any chord cell to navigate to it.</dd>
+            </dl>
+            <p>During playback, all visualizations follow the currently playing chord automatically.</p>
+          </section>
+
+          <!-- 05 Progression Builder -->
+          <section class="hs" id="hs-prog">
+            <div class="hs-hd"><span class="hs-num">05</span><h2>Progression builder</h2></div>
+            <p>The progression is a sequence of chord slots. Each slot has a chord symbol and a beat count.</p>
+            <h3>Chord buttons bar</h3>
+            <p>At the bottom of the screen, above the player controls, the progression is displayed as a row of chord buttons.</p>
+            <dl class="hp">
+              <dt>Click chord</dt><dd>Selects that chord and updates all visualizations.</dd>
+              <dt>Right-click / long-press</dt><dd>Context menu: remove chord, change beat count, toggle lock state.</dd>
+              <dt>Lock icon (🔒)</dt><dd>A locked chord is skipped by the generator — it stays when you generate variations.</dd>
+            </dl>
+            <h3>Undo / redo</h3>
+            <p>Every change is tracked. Use <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> (or <kbd>Cmd</kbd>+<kbd>Z</kbd> on Mac) to undo and redo.</p>
+          </section>
+
+          <!-- 06 Play Modes -->
+          <section class="hs" id="hs-modes">
+            <div class="hs-hd"><span class="hs-num">06</span><h2>Play modes</h2></div>
+            <p>Select how chords are performed. The mode control is in the player bar at the bottom.</p>
+            <dl class="hp">
+              <dt>Chords</dt><dd>All notes struck simultaneously on every beat.</dd>
+              <dt>Arpeggio</dt><dd>Notes played one at a time. Controls: <strong>Pattern</strong> (up/down/alt) and <strong>Speed</strong> (notes per beat).</dd>
+              <dt>Phrase</dt><dd>A melodic phrase over the chord. Controls: <strong>Density</strong> (notes per beat) and <strong>Roll</strong> (strum delay).</dd>
+              <dt>Funk</dt><dd>Rhythmic strumming patterns. Controls: <strong>Pattern</strong> (rhythm template) and <strong>Density</strong>.</dd>
+            </dl>
+            <div class="hc"><strong>Tip:</strong> Play mode and all sub-parameters are saved with your preset. Try saving several named states with different modes to compare feels quickly.</div>
+          </section>
+
+          <!-- 07 Player Controls -->
+          <section class="hs" id="hs-player">
+            <div class="hs-hd"><span class="hs-num">07</span><h2>Player controls</h2></div>
+            <dl class="hp">
+              <dt>Play / Pause</dt><dd>Starts or pauses playback. The icon toggles between ▶ and ‖. <kbd>Space</kbd> does the same from anywhere in the app.</dd>
+              <dt>Stop</dt><dd>Stops playback and resets to the first chord.</dd>
+              <dt>Loop</dt><dd>When on, the progression loops continuously.</dd>
+              <dt>BPM</dt><dd>Beats per minute (20–300). Drag the slider or click and type.</dd>
+              <dt>Roll</dt><dd>Strum delay in milliseconds (0–80 ms). Spreads chord notes slightly in time for a natural feel.</dd>
+              <dt>Velocity</dt><dd>Base loudness of each note (0.5–1.5). The range knob sets the random variation around the base, adding dynamics.</dd>
+            </dl>
+          </section>
+
+          <!-- 08 Progression Wiki -->
+          <section class="hs" id="hs-wiki">
+            <div class="hs-hd"><span class="hs-num">08</span><h2>Progression wiki</h2></div>
+            <p>The <strong>Progression wiki</strong> tab is a library of classic jazz chord progressions organized by category: ii–V–I, blues forms, standards, modal, turnarounds, and more.</p>
+            <p>Click any progression to load it into the sequencer. You can then play it, edit it, or use it as a starting point for the generator.</p>
+            <div class="hc"><strong>Tip:</strong> Load a classic progression, lock specific chords you want to keep, then run the Generator to build variations around them.</div>
+          </section>
+
+          <!-- 09 Generator -->
+          <section class="hs" id="hs-gen">
+            <div class="hs-hd"><span class="hs-num">09</span><h2>Generator</h2></div>
+            <p>The <strong>Generator</strong> tab creates new chord progressions algorithmically using a seeded pseudo-random algorithm. The same seed always produces the same result.</p>
+            <dl class="hp">
+              <dt>Key</dt><dd>Tonic key for the generated progression.</dd>
+              <dt>Scale</dt><dd>Major, minor, dorian, mixolydian, etc. — the harmonic context for chord choices.</dd>
+              <dt>Length</dt><dd>Number of chords to generate (2–16).</dd>
+              <dt>Style</dt><dd>Biases the voice-leading and chord vocabulary: Jazz, Bossa, Modal, Fusion, Blues, etc.</dd>
+              <dt>Seed</dt><dd>Any text string. Same seed + same settings = same progression every time.</dd>
+            </dl>
+            <ol class="hsteps">
+              <li>Set a key, scale, style, and seed.</li>
+              <li>Press <strong>Generate</strong>.</li>
+              <li>The new progression loads. Press Play to hear it.</li>
+              <li>Lock any chords to keep, then generate again to explore variations.</li>
+            </ol>
+          </section>
+
+          <!-- 10 Synth -->
+          <section class="hs" id="hs-synth">
+            <div class="hs-hd"><span class="hs-num">10</span><h2>Synth &amp; sound source</h2></div>
+            <p>The <strong>Synth</strong> tab selects the audio engine.</p>
+            <h3>SpessaSynth (default)</h3>
+            <p>A high-quality MIDI synthesizer using SF2/SF3 soundfonts. Downloads <strong>GeneralUser GS</strong> (~30 MB) on first use, cached by the browser. Load your own <code>.sf2</code>, <code>.sf3</code>, or <code>.dls</code> file from disk with the <strong>Load soundfont</strong> button.</p>
+            <dl class="hp">
+              <dt>Instrument</dt><dd>Choose from GM instruments: Grand Piano, Electric Piano, Vibraphone, Guitar, Bass, Strings, and more.</dd>
+            </dl>
+            <h3>Built-in synth</h3>
+            <p>A lightweight Web Audio oscillator synth — no download, plays immediately.</p>
+            <dl class="hp">
+              <dt>Waveform</dt><dd>Sine, triangle, sawtooth, or square oscillator type.</dd>
+              <dt>ADSR</dt><dd>Attack (0–2 s), Decay (0–2 s), Sustain (0–1), Release (0–4 s). The graph above the sliders shows the envelope curve in real time. ADSR controls only apply to the built-in synth.</dd>
+            </dl>
+          </section>
+
+          <!-- 11 Master Bus -->
+          <section class="hs" id="hs-bus">
+            <div class="hs-hd"><span class="hs-num">11</span><h2>Master bus</h2></div>
+            <p>Open with the <strong>Tune</strong> button (⚙) in the top right. All audio passes through this effects chain: Synth → Reverb + Delay + Chorus (parallel) → Compressor → Master fader.</p>
+            <dl class="hp">
+              <dt>Reverb</dt><dd><strong>Mix</strong> (wet/dry), <strong>Size</strong> (tail length 0.5–4 s)</dd>
+              <dt>Delay</dt><dd><strong>Mix</strong>, <strong>Feedback</strong> (0–0.85), <strong>Time</strong> (1/8, dotted 1/8, 1/4, 1/16 — tempo-synced)</dd>
+              <dt>Chorus</dt><dd><strong>Mix</strong>, <strong>Rate</strong> (LFO Hz), <strong>Depth</strong> (modulation in ms)</dd>
+              <dt>Compressor</dt><dd><strong>Threshold</strong>, <strong>Knee</strong>, <strong>Ratio</strong>, <strong>Attack</strong>, <strong>Release</strong></dd>
+              <dt>Volume &amp; meter</dt><dd>Master fader and real-time stereo VU meter. All settings are saved automatically.</dd>
+            </dl>
+          </section>
+
+          <!-- 12 Save & Load -->
+          <section class="hs" id="hs-save">
+            <div class="hs-hd"><span class="hs-num">12</span><h2>Save &amp; load</h2></div>
+            <p>The <strong>Save &amp; load</strong> tab has four groups:</p>
+            <h3>1. Presets (Save State)</h3>
+            <p>Named snapshots saved inside your browser. Everything is captured: progression, play mode, effects, synth settings, BPM, and all parameters. Click any saved name to restore it instantly.</p>
+            <div class="hc"><strong>Autosave:</strong> Your working state is also continuously auto-saved to localStorage. Even without pressing Save State, your work survives a page reload.</div>
+            <h3>2. Project file</h3>
+            <dl class="hp">
+              <dt>Export file</dt><dd>Downloads the full state as <code>harmony_explorer.json</code>. Use this to back up or transfer your work.</dd>
+              <dt>Import file</dt><dd>Loads a previously exported JSON file, restoring the full state including all named presets.</dd>
+            </dl>
+            <h3>3. Share &amp; copy</h3>
+            <dl class="hp">
+              <dt>Share link</dt><dd>Copies a URL to the clipboard that encodes your progression and settings as a <code>?s=</code> parameter. Anyone who opens the link sees the same progression.</dd>
+              <dt>Copy progression</dt><dd>Copies chord symbols as plain text.</dd>
+            </dl>
+            <h3>4. Audio export</h3>
+            <p>See <a href="#hs-export">section 13</a> for audio export details.</p>
+          </section>
+
+          <!-- 13 Export -->
+          <section class="hs" id="hs-export">
+            <div class="hs-hd"><span class="hs-num">13</span><h2>Export</h2></div>
+            <div class="hc"><strong>Important:</strong> Export is not available while audio is playing. Stop playback first.</div>
+            <dl class="hp">
+              <dt>↓ MIDI</dt><dd>Standard Type 0 MIDI file with tempo, time signature, GM program change, and note events. Compatible with any DAW.</dd>
+              <dt>↓ Audio</dt><dd>M4A (AAC) on Safari; WAV 16-bit stereo PCM on Chrome and Firefox. The progression plays once from start to finish; the loop setting is temporarily bypassed during export.</dd>
+              <dt>↓ Score PDF</dt><dd>Grand staff notation exported via jsPDF. Reflects the current notation style and enharmonic preference.</dd>
+            </dl>
+          </section>
+
+          <!-- 14 Oscilloscope -->
+          <section class="hs" id="hs-osc">
+            <div class="hs-hd"><span class="hs-num">14</span><h2>Oscilloscope</h2></div>
+            <p>Press the waveform icon (cadence) in the top bar to open the full-screen oscilloscope. It shows the real-time audio waveform of everything passing through the master bus.</p>
+            <p>Press the icon again or <kbd>Escape</kbd> to dismiss. The oscilloscope is most interesting during playback with reverb or chorus enabled, where the stereo spread and decay are visible in the signal shape.</p>
+          </section>
+
+          <!-- 15 Settings -->
+          <section class="hs" id="hs-settings">
+            <div class="hs-hd"><span class="hs-num">15</span><h2>Settings</h2></div>
+            <dl class="hp">
+              <dt>Notation style</dt><dd><strong>Standard:</strong> <code>Cmaj7</code>, <code>Cm7</code>, <code>Cdim7</code> — <strong>Symbolic:</strong> <code>CΔ7</code>, <code>C−7</code>, <code>C°7</code>, <code>Cø7</code></dd>
+              <dt>Key labels</dt><dd>None · All notes · C notes only — labels on the piano keyboard</dd>
+              <dt>Enharmonic</dt><dd>Controls whether accidentals are spelled as sharps or flats when the chord is ambiguous.</dd>
+            </dl>
+          </section>
+
+          <!-- 16 Keyboard Shortcuts -->
+          <section class="hs" id="hs-keys">
+            <div class="hs-hd"><span class="hs-num">16</span><h2>Keyboard shortcuts</h2></div>
+            <div class="ht-wrap">
+              <table class="ht">
+                <thead><tr><th>Key</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><kbd>Space</kbd></td><td>Play / Pause</td></tr>
+                  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>Undo last progression change</td></tr>
+                  <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>Redo</td></tr>
+                  <tr><td><kbd>Esc</kbd></td><td>Close oscilloscope</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 17 Chord Symbol Reference -->
+          <section class="hs" id="hs-ref">
+            <div class="hs-hd"><span class="hs-num">17</span><h2>Chord symbol reference</h2></div>
+            <p>Roots accept any accidental form: <code>#</code>, <code>b</code>, <code>##</code>, <code>bb</code>, <code>♯</code>, <code>♭</code>.</p>
+            <div class="ht-wrap">
+              <table class="ht">
+                <thead><tr><th>Symbol forms</th><th>Chord type</th><th>Intervals</th></tr></thead>
+                <tbody>
+                  <tr><td><code>maj7</code> <code>M7</code> <code>Δ7</code> <code>Δ</code></td><td>Major 7th</td><td>1 3 5 7</td></tr>
+                  <tr><td><code>maj9</code> <code>Δ9</code></td><td>Major 9th</td><td>1 3 5 7 9</td></tr>
+                  <tr><td><code>6</code> <code>maj6</code></td><td>Major 6th</td><td>1 3 5 6</td></tr>
+                  <tr><td><code>6/9</code></td><td>Six-nine</td><td>1 3 5 6 9</td></tr>
+                  <tr><td><code>7</code></td><td>Dominant 7th</td><td>1 3 5 ♭7</td></tr>
+                  <tr><td><code>9</code></td><td>Dominant 9th</td><td>1 3 5 ♭7 9</td></tr>
+                  <tr><td><code>11</code></td><td>Dominant 11th</td><td>1 3 5 ♭7 9 11</td></tr>
+                  <tr><td><code>13</code></td><td>Dominant 13th</td><td>1 3 5 ♭7 9 11 13</td></tr>
+                  <tr><td><code>7alt</code></td><td>Altered dominant</td><td>1 3 ♭7 (all alterations)</td></tr>
+                  <tr><td><code>m7</code> <code>-7</code> <code>min7</code></td><td>Minor 7th</td><td>1 ♭3 5 ♭7</td></tr>
+                  <tr><td><code>m9</code> <code>-9</code></td><td>Minor 9th</td><td>1 ♭3 5 ♭7 9</td></tr>
+                  <tr><td><code>m11</code> <code>-11</code></td><td>Minor 11th</td><td>1 ♭3 5 ♭7 9 11</td></tr>
+                  <tr><td><code>m6</code> <code>-6</code></td><td>Minor 6th</td><td>1 ♭3 5 6</td></tr>
+                  <tr><td><code>mmaj7</code> <code>-Δ7</code></td><td>Minor-major 7th</td><td>1 ♭3 5 7</td></tr>
+                  <tr><td><code>ø7</code> <code>m7b5</code> <code>-7b5</code></td><td>Half-diminished 7th</td><td>1 ♭3 ♭5 ♭7</td></tr>
+                  <tr><td><code>°7</code> <code>dim7</code></td><td>Diminished 7th</td><td>1 ♭3 ♭5 ♭♭7</td></tr>
+                  <tr><td><code>°</code> <code>dim</code></td><td>Diminished triad</td><td>1 ♭3 ♭5</td></tr>
+                  <tr><td><code>+</code> <code>aug</code></td><td>Augmented triad</td><td>1 3 ♯5</td></tr>
+                  <tr><td><code>sus2</code></td><td>Suspended 2nd</td><td>1 2 5</td></tr>
+                  <tr><td><code>sus4</code> <code>sus</code></td><td>Suspended 4th</td><td>1 4 5</td></tr>
+                  <tr><td><code>5</code></td><td>Power chord</td><td>1 5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Extensions &amp; alterations</h3>
+            <p>Append to any dominant 7th chord:</p>
+            <div class="hpills">
+              <span class="hpill">C7#9</span><span class="hpill">C7b9</span><span class="hpill">C7#11</span>
+              <span class="hpill">C7b13</span><span class="hpill">C7#9b13</span><span class="hpill">C13b9</span>
+              <span class="hpill">C13#11</span><span class="hpill">C9#11</span>
+            </div>
+            <h3>Slash chords</h3>
+            <p>Append a bass note after a slash: <code>C/E</code>, <code>Dm7/F</code>, <code>G7/B</code>. The bass note determines the lowest pitch of the voicing.</p>
+          </section>
+
+        </div><!-- .help-content -->
+      </div><!-- .help-main -->
+    </div><!-- #help-overlay -->
+
+    <script>
+      // Wire help overlay open/close
+      (function() {
+        var overlay = document.getElementById('help-overlay');
+        var main = document.getElementById('help-main');
+        document.getElementById('help-btn').addEventListener('click', function() {
+          overlay.hidden = false;
+          main.scrollTop = 0;
+        });
+        document.getElementById('help-close').addEventListener('click', function() {
+          overlay.hidden = true;
+        });
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && !overlay.hidden) overlay.hidden = true;
+        });
+        // Active nav on scroll
+        var sections = overlay.querySelectorAll('.hs[id]');
+        var navLinks = overlay.querySelectorAll('#help-nav-list a');
+        var obs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(e) {
+            if (e.isIntersecting) {
+              navLinks.forEach(function(a) { a.classList.remove('active'); });
+              var link = overlay.querySelector('#help-nav-list a[href="#' + e.target.id + '"]');
+              if (link) link.classList.add('active');
+            }
+          });
+        }, { root: main, rootMargin: '-15% 0px -65% 0px' });
+        sections.forEach(function(s) { obs.observe(s); });
+        // Nav link clicks scroll inside the overlay
+        navLinks.forEach(function(a) {
+          a.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = overlay.querySelector(a.getAttribute('href'));
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      })();
+    </script>
+
     <script src="./assets/js/core/core.js"></script>
     <script src="./assets/js/audio/audio.js"></script>
     <script src="./assets/js/ui/bootstrap.js"></script>

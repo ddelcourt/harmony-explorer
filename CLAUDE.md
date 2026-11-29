@@ -1,4 +1,4 @@
-# Jazz Harmony Engine — Claude context
+# Harmony Explorer — Claude context
 
 ## What this project is
 

@@ -1,5 +1,5 @@
 let ctx, mg;
-const AUD = { run: 0, i: 0, t: 0, seg: [], timer: 0, fin: 0 };
+const AUD = { run: 0, i: 0, t: 0, seg: [], timer: 0, fin: 0, paused: false };
 let bus;
 const SOURCE = { BUILTIN: "builtin", SPESSA: "spessa" };
 // esm.sh rewrites bare specifiers (spessasynth_core) to CDN URLs — required for browser use
@@ -55,10 +55,10 @@ function spessaAllNotesOff() {
 }
 
 async function spessaEnsureReady() {
-  AC();
   if (!spessaLib) {
     spessaLib = await import(SPESSA_LIB_URL);
   }
+  AC(); // defer AudioContext creation until after library fetch
   if (!spessaWorkletLoaded) {
     await ctx.audioWorklet.addModule(SPESSA_WORKLET_URL);
     spessaWorkletLoaded = true;
@@ -122,8 +122,11 @@ function spessaTone(m, t, d, v) {
   if (!spessaSynth || !spessaSoundFontLoaded) return;
   const now = ctx.currentTime,
     startMs = Math.max(0, (t - now) * 1000),
-    durMs = Math.max(20, d * 1000),
-    vel = Math.max(1, Math.min(127, Math.round(v * 127)));
+    durMs = Math.max(20, d * 1000);
+  const _nvf = +($("#nv")?.value ?? 1.85);
+  const _nvlo = +($("#nvlo")?.value ?? 0.85);
+  const _nvhi = +($("#nvhi")?.value ?? 1.15);
+  const vel = Math.max(1, Math.min(127, Math.round(v * 127 * _nvf * (_nvlo + Math.random() * (_nvhi - _nvlo)))));
   const onId = setTimeout(() => {
     try {
       spessaSynth.noteOn(0, m, vel);
@@ -226,7 +229,7 @@ function mkBus() {
   cp.connect(vol);
   vol.connect(ctx.destination);
   const an = ctx.createAnalyser();
-  an.fftSize = 1024;
+  an.fftSize = 4096;
   vol.connect(an);
   bus = { inp, vol, rw, dw, fb, dl, cw, cv, ch, an, cp };
   applyFx();
@@ -708,7 +711,10 @@ function pump() {
   const now = ctx.currentTime;
   while (AUD.t < now + 0.5) {
     if (AUD.i >= P.length) {
-      if ($("#lp").checked && P.length) AUD.i = 0;
+      if ($("#lp").checked && P.length) {
+        if (document.getElementById("rephrase")?.getAttribute("aria-checked") === "true") RP = {};
+        AUD.i = 0;
+      }
       else {
         AUD.fin = AUD.t;
         clearInterval(AUD.timer);
@@ -755,6 +761,7 @@ function barUI() {
 }
 function stop() {
   AUD.run = 0;
+  AUD.paused = false;
   barUI();
   AUD.seg = [];
   clearSpessaTimers();
@@ -769,6 +776,32 @@ function stop() {
     setTimeout(() => m.disconnect(), 400);
     mg = null;
   }
+}
+function pause() {
+  if (!AUD.run) return;
+  // Find the chord sounding right now and resume from there
+  const now = ctx.currentTime;
+  const playing = [...AUD.seg].reverse().find((s) => s.t0 <= now);
+  AUD.i = playing ? playing.i : Math.max(0, AUD.i - 1);
+  // Silence everything
+  if (AUD.timer) { clearInterval(AUD.timer); AUD.timer = 0; }
+  clearSpessaTimers();
+  spessaAllNotesOff();
+  AUD.seg = [];
+  AUD.run = 0;
+  AUD.paused = true;
+  barUI();
+}
+function resume() {
+  if (AUD.run || !AUD.paused) return;
+  AUD.paused = false;
+  AUD.run = 1;
+  AUD.t = ctx.currentTime + 0.08;
+  AUD.fin = 0;
+  AUD.timer = setInterval(pump, 40);
+  pump();
+  barUI();
+  requestAnimationFrame(tick);
 }
 function tick() {
   if (!AUD.run) return;

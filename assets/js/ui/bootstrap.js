@@ -1,3 +1,25 @@
+function _syncH1Song() {
+  const v = $("#sn")?.value?.trim();
+  const el = document.getElementById("h1-song-name");
+  if (el) el.textContent = v ? " — " + v : "";
+}
+document.getElementById("sn")?.addEventListener("input", () => { _syncH1Song(); gsave(); });
+
+function showModal(msg) {
+  const overlay = document.getElementById("modal-overlay");
+  const title = document.getElementById("modal-title");
+  if (!overlay || !title) return;
+  title.textContent = msg;
+  overlay.hidden = false;
+  document.getElementById("modal-ok")?.focus();
+}
+document.getElementById("modal-ok")?.addEventListener("click", () => {
+  document.getElementById("modal-overlay").hidden = true;
+});
+document.getElementById("modal-overlay")?.addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) e.currentTarget.hidden = true;
+});
+
 function runGen() {
   const N0 = +$("#gb").value,
     k = $("#gk").value,
@@ -244,13 +266,27 @@ $("#wl").onclick = (e) => {
   };
   requestAnimationFrame(restore);
 };
-$("#play").onclick = start;
+$("#play").onclick = () => {
+  if (AUD.run) pause();
+  else if (AUD.paused) resume();
+  else start();
+};
 $("#stop").onclick = stop;
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space") return;
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+  e.preventDefault();
+  if (AUD.run) pause();
+  else if (AUD.paused) resume();
+  else start();
+});
 $("#nt").onchange = () => {
   show(cur);
   buildQ();
+  gsave();
 };
-$("#lb").onchange = () => show(cur);
+$("#lb").onchange = () => { show(cur); gsave(); };
 $("#vt").onchange = () =>
   setProg(
     P.map((p) => p.s),
@@ -267,6 +303,7 @@ $("#ns").onclick = () => {
 document.querySelectorAll(".tab").forEach(
   (b) =>
     (b.onclick = () => {
+      if (!b.dataset.p) return;
       document
         .querySelectorAll(".tab")
         .forEach((t) => t.setAttribute("aria-selected", t == b));
@@ -310,6 +347,7 @@ $("#gtl").textContent = TL[1];
     if (i == "fz" && bus) bus.cv.buffer = mkIR(+$("#fz").value);
     applyFx();
     cmpUI();
+    gsave();
   }),
 );
 cmpUI();
@@ -347,7 +385,7 @@ $("#sv").onclick = () => {
   a.unshift({ name: nm, t: Date.now(), state: gstate() });
   try {
     localStorage.setItem(SV, JSON.stringify(a.slice(0, 50)));
-    note("Saved “" + nm + "”.");
+    note(`Saved “${nm}”.`);
   } catch (x) {
     note("This browser would not store the save.");
   }
@@ -360,7 +398,8 @@ $("#sl").onclick = (e) => {
   if (b.dataset.sl != null) {
     try {
       gapply(a[+b.dataset.sl].state);
-      note("Loaded “" + a[+b.dataset.sl].name + "”.");
+      _applyUiState();
+      note(`Loaded “${a[+b.dataset.sl].name}”.`);
     } catch (x) {
       note(x.message);
     }
@@ -407,6 +446,7 @@ $("#im").onchange = (e) => {
   r.onload = () => {
     try {
       gapply(JSON.parse(r.result));
+      _applyUiState();
       note("Loaded " + f.name + ".");
     } catch (x) {
       note("Could not load this file: " + x.message);
@@ -417,7 +457,7 @@ $("#im").onchange = (e) => {
 };
 
 ["ea", "ed", "es", "ey"].forEach((i) =>
-  $("#" + i).addEventListener("input", envUI),
+  $("#" + i).addEventListener("input", () => { envUI(); gsave(); }),
 );
 $("#er0").onclick = envSet;
 
@@ -487,6 +527,7 @@ function syncPM() {
   RP = {};
   score();
   seqGrid();
+  gsave();
 }
 function setPM(m) {
   PMODE = m;
@@ -503,9 +544,16 @@ function setPM(m) {
 document
   .querySelectorAll("[data-pm]")
   .forEach((b) => (b.onclick = () => setPM(b.dataset.pm)));
+$("#rl").onchange = gsave;
 $("#ap2").onchange = syncPM;
 $("#pdn").onchange = syncPM;
 $("#fk2").onchange = syncPM;
+$("#rephrase").onclick = () => {
+  const btn = $("#rephrase");
+  const on = btn.getAttribute("aria-checked") !== "true";
+  btn.setAttribute("aria-checked", String(on));
+  gsave();
+};
 setPM("chords");
 $("#ch").onclick = () => {
   try {
@@ -559,6 +607,7 @@ $("#lpb").onclick = () => {
   const l = $("#lp");
   l.checked = !l.checked;
   $("#lpb").setAttribute("aria-pressed", l.checked);
+  gsave();
 };
 $("#gan").onclick = (e) => {
   const b = e.target.closest("[data-goto]");
@@ -640,6 +689,7 @@ $("#wk").onchange = wiki;
     RP = {};
     score();
     seqGrid();
+    gsave();
   }),
 );
 $("#in").onchange = () => {
@@ -649,6 +699,7 @@ $("#in").onchange = () => {
     AC();
     strike(cur, ctx.currentTime + 0.02, 1.8, 120 / +$("#bpm").value);
   }
+  gsave();
 };
 $("#src").onchange = async () => {
   syncSourceUi();
@@ -657,6 +708,7 @@ $("#src").onchange = async () => {
   } catch (e) {
     note("Could not switch sound source: " + (e?.message || "unknown error"));
   }
+  gsave();
 };
 $("#sf-load").onclick = () => $("#sf-file").click();
 $("#sf-file").onchange = async (e) => {
@@ -698,6 +750,80 @@ $("#bus-toggle").onclick = () => {
   $("#bus-toggle").title = collapsed ? "Show master bus" : "Hide master bus";
 };
 
+// Oscilloscope overlay
+{
+  const oscCanvas = document.createElement("canvas");
+  oscCanvas.id = "osc-canvas";
+  document.body.appendChild(oscCanvas);
+  let oscRaf = null;
+  let oscActive = false;
+
+  function _oscResize() {
+    const dpr = window.devicePixelRatio || 1;
+    oscCanvas.width = window.innerWidth * dpr;
+    oscCanvas.height = window.innerHeight * dpr;
+    oscCanvas.style.width = window.innerWidth + "px";
+    oscCanvas.style.height = window.innerHeight + "px";
+  }
+  window.addEventListener("resize", () => { if (oscActive) _oscResize(); });
+
+  function _oscDraw() {
+    if (!oscActive) return;
+    oscRaf = requestAnimationFrame(_oscDraw);
+    const dpr = window.devicePixelRatio || 1;
+    const c = oscCanvas.getContext("2d");
+    const W = oscCanvas.width, H = oscCanvas.height;
+
+    const dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+    // Fade trail
+    c.fillStyle = dark ? "rgba(0, 2, 15, 0.35)" : "rgba(255, 255, 255, 0.4)";
+    c.fillRect(0, 0, W, H);
+
+    // Waveform — tap bus.an if available
+    const an = typeof bus !== "undefined" && bus?.an;
+    if (!an) return;
+    const bufLen = an.frequencyBinCount;
+    const data = new Uint8Array(bufLen);
+    an.getByteTimeDomainData(data);
+
+    c.shadowColor = dark ? "#60a5fa" : "#1d4ed8";
+    c.shadowBlur = 18 * dpr;
+    c.strokeStyle = dark ? "#93c5fd" : "#1d4ed8";
+    c.lineWidth = 2.5 * dpr;
+    c.beginPath();
+    const slW = W / bufLen;
+    for (let i = 0; i < bufLen; i++) {
+      const v = data[i] / 128.0;
+      const x = i * slW;
+      const y = (v * H) / 2;
+      i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+    }
+    c.stroke();
+    c.shadowBlur = 0;
+  }
+
+  function _toggleOsc() {
+    oscActive = !oscActive;
+    if (oscActive) {
+      _oscResize();
+      oscCanvas.classList.add("osc-active");
+      document.body.classList.add("osc-bg");
+      $("#osc-toggle").classList.add("osc-on");
+      $("#osc-toggle").title = "Hide oscilloscope";
+      _oscDraw();
+    } else {
+      cancelAnimationFrame(oscRaf);
+      oscCanvas.classList.remove("osc-active");
+      document.body.classList.remove("osc-bg");
+      $("#osc-toggle").classList.remove("osc-on");
+      $("#osc-toggle").title = "Show oscilloscope";
+    }
+  }
+  $("#osc-toggle").onclick = _toggleOsc;
+}
+
 // Theme toggle
 function _applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -731,8 +857,49 @@ $("#fs-toggle").onclick = async () => {
 };
 document.addEventListener("fullscreenchange", _syncFs);
 _syncFs();
+function _applyUiState() {
+  applyFx();
+  syncSourceUi();
+  setSoundSource($("#src").value).catch(() => {}); // apply saved source to audio engine
+  spessaApplyProgram();
+  envUI();
+  nvUpdate();
+  _syncH1Song();
+}
+
 wiki();
 loadDoc();
+_applyUiState();
+if (window._sharePending) {
+  try { gapply(window._sharePending); _applyUiState(); } catch (e) {}
+  delete window._sharePending;
+}
+
+function nvUpdate() {
+  const fac = +$("#nv").value;
+  const lo = +$("#nvlo").value;
+  const hi = +$("#nvhi").value;
+  $("#nvv").textContent = fac.toFixed(2) + "×";
+  const loSign = lo < 1 ? "−" + Math.round((1 - lo) * 100) + "%" : "+" + Math.round((lo - 1) * 100) + "%";
+  const hiSign = hi >= 1 ? "+" + Math.round((hi - 1) * 100) + "%" : "−" + Math.round((1 - hi) * 100) + "%";
+  $("#nvrv").textContent = loSign + " / " + hiSign;
+  const min = 0.5, max = 1.5, range = max - min;
+  const lp = ((lo - min) / range) * 100;
+  const hp = ((hi - min) / range) * 100;
+  $("#nvr-fill").style.left = lp + "%";
+  $("#nvr-fill").style.width = Math.max(0, hp - lp) + "%";
+  gsave();
+}
+$("#nv").addEventListener("input", nvUpdate);
+$("#nvlo").addEventListener("input", () => {
+  if (+$("#nvlo").value > +$("#nvhi").value) $("#nvhi").value = $("#nvlo").value;
+  nvUpdate();
+});
+$("#nvhi").addEventListener("input", () => {
+  if (+$("#nvhi").value < +$("#nvlo").value) $("#nvlo").value = $("#nvhi").value;
+  nvUpdate();
+});
+nvUpdate();
 
 const _ct = $("#chord-toast");
 let _ctLastChange = 0;
@@ -746,12 +913,403 @@ setInterval(() => {
   }
 }, 300);
 
+async function downloadScorePDF() {
+  const svgEl = $("#sc");
+  if (!svgEl || !P.length) return;
+
+  const btn = $("#score-pdf");
+  if (btn) { btn.disabled = true; btn.textContent = "…"; }
+  const btn2 = $("#score-pdf-2");
+  if (btn2) { btn2.disabled = true; btn2.textContent = "…"; }
+
+  try {
+    // Parse viewBox to get SVG intrinsic dimensions
+    const vb = (svgEl.getAttribute("viewBox") || "0 0 800 246").split(" ").map(Number);
+    const svgW = vb[2], svgH = vb[3];
+
+    // Clone SVG and resolve CSS variables to light-mode values for printing
+    const clone = svgEl.cloneNode(true);
+    // Remove the current-chord highlight rectangle (not needed in print)
+    clone.querySelectorAll('rect[opacity=".6"]').forEach((el) => el.remove());
+    clone.setAttribute("width", svgW);
+    clone.setAttribute("height", svgH);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const styleEl = document.createElementNS("http://www.w3.org/2000/svg", "style");
+    styleEl.textContent =
+      "* { --fg:#111; --bg:#fff; --mut:#5b5f66; --bd:#8b8f97; " +
+      "--acc:#d32116; --root:#d32116; --line:#d6d8dd; }";
+    clone.insertBefore(styleEl, clone.firstChild);
+    // White background rect
+    const bgRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bgRect.setAttribute("width", svgW); bgRect.setAttribute("height", svgH);
+    bgRect.setAttribute("fill", "#fff");
+    clone.insertBefore(bgRect, clone.firstChild);
+
+    // SVG → canvas (2× for sharpness)
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = svgW * scale; canvas.height = svgH * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, svgW, svgH);
+
+    const svgData = new XMLSerializer().serializeToString(clone);
+    const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    await new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => { ctx.drawImage(img, 0, 0, svgW, svgH); resolve(); };
+      img.onerror = reject;
+      img.src = svgUrl;
+    });
+    URL.revokeObjectURL(svgUrl);
+
+    // Build PDF — A4 landscape
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const pageW = 297, pageH = 210, margin = 12;
+
+    // Title — use song title if set, fall back to app name
+    const songTitle = ($("#sn")?.value.trim()) || "Harmony Explorer";
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text(songTitle, margin, margin + 5);
+
+    // Subtitle
+    const beats = P.reduce((a, p) => a + p.b, 0);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(91, 95, 102);
+    doc.text(
+      `${P.length} chord${P.length !== 1 ? "s" : ""}  ·  ${beats} beat${beats !== 1 ? "s" : ""}  ·  Harmony Explorer`,
+      margin, margin + 11
+    );
+    doc.setTextColor(0);
+
+    // Score image — fit within remaining space
+    const imgY = margin + 16;
+    const availW = pageW - margin * 2;
+    const availH = pageH - imgY - margin;
+    const aspect = svgW / svgH;
+    let imgW = availW, imgH = imgW / aspect;
+    if (imgH > availH) { imgH = availH; imgW = imgH * aspect; }
+
+    doc.addImage(canvas.toDataURL("image/png"), "PNG", margin, imgY, imgW, imgH);
+    doc.save("harmony-explorer-score.pdf");
+  } catch (err) {
+    console.error("PDF export failed:", err);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "↓ PDF"; }
+    if (btn2) { btn2.disabled = false; btn2.textContent = "↓ Score PDF"; }
+  }
+}
+
+["score-pdf", "score-pdf-2"].forEach((id) => {
+  const el = $("#" + id);
+  if (el) el.onclick = downloadScorePDF;
+});
+
+function _encodeWAV(leftChunks, rightChunks, sampleRate) {
+  const totalSamples = leftChunks.reduce((s, c) => s + c.length, 0);
+  const numCh = 2, bps = 16;
+  const dataSize = totalSamples * numCh * 2;
+  const buf = new ArrayBuffer(44 + dataSize);
+  const v = new DataView(buf);
+  const ws = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+  ws(0, "RIFF"); v.setUint32(4, 36 + dataSize, true); ws(8, "WAVE");
+  ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, numCh, true); v.setUint32(24, sampleRate, true);
+  v.setUint32(28, sampleRate * numCh * 2, true); v.setUint16(32, numCh * 2, true);
+  v.setUint16(34, bps, true);
+  ws(36, "data"); v.setUint32(40, dataSize, true);
+  let off = 44;
+  for (let i = 0; i < leftChunks.length; i++) {
+    const L = leftChunks[i], R = rightChunks[i];
+    for (let j = 0; j < L.length; j++) {
+      v.setInt16(off, Math.max(-32768, Math.min(32767, L[j] * 32767)), true); off += 2;
+      v.setInt16(off, Math.max(-32768, Math.min(32767, R[j] * 32767)), true); off += 2;
+    }
+  }
+  return buf;
+}
+
+async function exportAudio() {
+  if (!P.length) { note("Add chords to the progression first."); return; }
+  if (AUD.run) { showModal("Audio export is disabled while playback is running. Stop the playback first, then export."); return; }
+
+  AC();
+  if (ctx.state === "suspended") { try { await ctx.resume(); } catch (e) {} }
+  if (ctx.state !== "running") { note("Could not start audio. Tap the page and try again."); return; }
+
+  // Temporarily force single-pass: loop would prevent AUD.run from ever going 0
+  const lpEl = document.getElementById("lp");
+  const wasLooping = lpEl?.checked;
+  if (wasLooping) lpEl.checked = false;
+
+  const _setBtns = (label, dis) => {
+    ["audio-export", "audio-export-2"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = label; el.disabled = dis; }
+    });
+  };
+  const _cleanup = () => {
+    if (wasLooping && lpEl) lpEl.checked = true;
+    _setBtns("↓ Audio", false);
+  };
+
+  // Try M4A via MediaRecorder (Safari); fall back to raw PCM → WAV
+  const useM4A = typeof MediaRecorder !== "undefined" &&
+    (MediaRecorder.isTypeSupported?.("audio/mp4;codecs=aac") ||
+     MediaRecorder.isTypeSupported?.("audio/mp4"));
+
+  _setBtns("● Rec…", true);
+
+  if (useM4A) {
+    // — M4A path —
+    const msd = ctx.createMediaStreamDestination();
+    bus.vol.connect(msd);
+    const chunks = [];
+    let rec;
+    try {
+      const m = MediaRecorder.isTypeSupported("audio/mp4;codecs=aac") ? "audio/mp4;codecs=aac" : "audio/mp4";
+      rec = new MediaRecorder(msd.stream, { mimeType: m });
+    } catch (e) {
+      try { bus.vol.disconnect(msd); } catch {}
+      _cleanup();
+      note("M4A recording not available, please try again.");
+      return;
+    }
+    rec.ondataavailable = (e) => { if (e.data?.size > 0) chunks.push(e.data); };
+    rec.onerror = () => { _cleanup(); try { bus.vol.disconnect(msd); } catch {}  note("Recording error."); };
+    rec.onstop = () => {
+      try { bus.vol.disconnect(msd); } catch {}
+      _cleanup();
+      if (!chunks.length) { note("No audio captured — check that sound plays normally first."); return; }
+      const blob = new Blob(chunks, { type: "audio/mp4" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = ($("#sn")?.value?.trim() || "harmony-explorer") + ".m4a";
+      a.style.display = "none"; document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+      note("Audio exported as .m4a");
+    };
+    rec.start(100);
+    start();
+    const poll = setInterval(() => {
+      if (!AUD.run && !AUD.paused) {
+        clearInterval(poll);
+        setTimeout(() => { if (rec.state === "recording") rec.stop(); }, 1800);
+      }
+    }, 100);
+
+  } else {
+    // — WAV path: capture raw PCM via ScriptProcessorNode —
+    const bufSize = 4096;
+    const spn = ctx.createScriptProcessor(bufSize, 2, 2);
+    const leftChunks = [], rightChunks = [];
+    spn.onaudioprocess = (e) => {
+      leftChunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      rightChunks.push(new Float32Array(e.inputBuffer.getChannelData(1)));
+    };
+    // ScriptProcessorNode must be connected downstream to fire; use a silent sink
+    const sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+    bus.vol.connect(spn); spn.connect(sink);
+
+    start();
+    const poll = setInterval(() => {
+      if (!AUD.run && !AUD.paused) {
+        clearInterval(poll);
+        setTimeout(() => {
+          try { bus.vol.disconnect(spn); spn.disconnect(); sink.disconnect(); } catch {}
+          _cleanup();
+          if (!leftChunks.length) { note("No audio captured — check that sound plays normally first."); return; }
+          const wavBuf = _encodeWAV(leftChunks, rightChunks, ctx.sampleRate);
+          const blob = new Blob([wavBuf], { type: "audio/wav" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = ($("#sn")?.value?.trim() || "harmony-explorer") + ".wav";
+          a.style.display = "none"; document.body.appendChild(a); a.click();
+          setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+          note("Audio exported as .wav");
+        }, 1800);
+      }
+    }, 100);
+  }
+}
+
+["audio-export", "audio-export-2"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = exportAudio;
+});
+
+// ── MIDI export ──────────────────────────────────────────────────────────────
+function _midiVarLen(n) {
+  if (n < 0x80) return [n];
+  const out = [n & 0x7F]; n >>= 7;
+  while (n > 0) { out.unshift((n & 0x7F) | 0x80); n >>= 7; }
+  return out;
+}
+
+function exportMIDI() {
+  if (!P.length || !V.length) { note("No progression to export."); return; }
+
+  const bpm    = +$("#bpm")?.value || 120;
+  const ppq    = 480;
+  const tempo  = Math.round(60000000 / bpm); // µs per beat
+  const title  = $("#sn")?.value?.trim() || "";
+  const prog   = typeof currentProgram === "function" ? currentProgram() : 0;
+
+  // Build delta-time event list
+  const evts = [];
+  const push = (tick, bytes) => evts.push({ tick, bytes });
+
+  // Meta: track name
+  if (title) {
+    const enc = new TextEncoder().encode(title);
+    push(0, [0xFF, 0x03, ..._midiVarLen(enc.length), ...enc]);
+  }
+  // Meta: tempo
+  push(0, [0xFF, 0x51, 0x03, (tempo >> 16) & 0xFF, (tempo >> 8) & 0xFF, tempo & 0xFF]);
+  // Meta: time signature 4/4
+  push(0, [0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08]);
+  // Program change on ch 0
+  push(0, [0xC0, prog & 0x7F]);
+
+  let tick = 0;
+  for (let i = 0; i < P.length; i++) {
+    const v   = V[i];
+    if (!v) continue;
+    const dur = (P[i].b || 4) * ppq;
+    // Collect all MIDI notes: bass + upper voices
+    const notes = [];
+    if (typeof v.b === "number" && v.b >= 0) notes.push(v.b);
+    if (Array.isArray(v.u)) v.u.forEach(n => { if (typeof n === "number" && n >= 0) notes.push(n); });
+    for (const n of notes) push(tick,       [0x90, n & 0x7F, 80]);
+    for (const n of notes) push(tick + dur, [0x80, n & 0x7F, 0]);
+    tick += dur;
+  }
+  // Meta: end of track
+  push(tick, [0xFF, 0x2F, 0x00]);
+
+  // Sort by tick, encode delta times
+  evts.sort((a, b) => a.tick - b.tick);
+  const trackData = [];
+  let last = 0;
+  for (const ev of evts) {
+    trackData.push(..._midiVarLen(ev.tick - last), ...ev.bytes);
+    last = ev.tick;
+  }
+
+  // Assemble file: MThd + MTrk
+  const mthd = [
+    0x4D,0x54,0x68,0x64, 0x00,0x00,0x00,0x06,  // "MThd" len=6
+    0x00,0x00,                                   // format 0
+    0x00,0x01,                                   // 1 track
+    (ppq >> 8) & 0xFF, ppq & 0xFF,               // division
+  ];
+  const tlen = trackData.length;
+  const mtrk = [
+    0x4D,0x54,0x72,0x6B,                         // "MTrk"
+    (tlen >> 24)&0xFF, (tlen >> 16)&0xFF, (tlen >> 8)&0xFF, tlen&0xFF,
+    ...trackData,
+  ];
+  const bytes = new Uint8Array([...mthd, ...mtrk]);
+  const blob = new Blob([bytes], { type: "audio/midi" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url;
+  a.download = (title || "harmony-explorer") + ".mid";
+  a.style.display = "none";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  note("MIDI exported.");
+}
+
+["midi-export", "midi-export-2"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.onclick = exportMIDI;
+});
+
+// ── Share link ────────────────────────────────────────────────────────────────
+function buildSharePayload() {
+  return {
+    app: "jazz-harmony-engine",
+    v: 2,
+    doc: P.map(p => ({ s: p.s, b: p.b, k: !!p.k })),
+    gen: {
+      key: $("#gk").value,
+      bars: +$("#gb").value,
+      temp: +$("#gt").value,
+      seed: Math.max(1, Math.floor(+$("#sd").value) || 1),
+    },
+    ui: {
+      bpm: +$("#bpm").value,
+      lp: $("#lp").checked,
+      rl: $("#rl").checked,
+      pm: document.querySelector("[data-pm][aria-checked='true']")?.dataset.pm || "chords",
+      ap2: $("#ap2").value,
+      ar:  $("#ar").value,
+      pdn: $("#pdn").value,
+      fk2: $("#fk2").value,
+      rephrase: document.getElementById("rephrase")?.getAttribute("aria-checked") === "true",
+      nt: $("#nt").value,
+      title: $("#sn")?.value || "",
+    },
+  };
+}
+
+function shareLink() {
+  if (!P.length) { note("Add chords before sharing."); return; }
+  try {
+    const json = JSON.stringify(buildSharePayload());
+    const encoded = btoa(encodeURIComponent(json));
+    const url = location.origin + location.pathname + "?s=" + encoded;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById("share-link");
+      if (btn) {
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = "Share link"; }, 2000);
+      }
+    }).catch(() => {
+      // Fallback: show the URL in a modal so the user can copy manually
+      showModal("Copy this link:\n\n" + url);
+    });
+  } catch (e) {
+    note("Could not build share link.");
+  }
+}
+
+document.getElementById("share-link")?.addEventListener("click", shareLink);
+
+// Parse ?s= param on load and apply after localStorage restore
+(function () {
+  try {
+    const param = new URLSearchParams(location.search).get("s");
+    if (!param) return;
+    const json = decodeURIComponent(atob(param));
+    const state = JSON.parse(json);
+    // Apply after the page has initialised (deferred to end of this script)
+    window._sharePending = state;
+  } catch (e) {}
+})();
+
 document.addEventListener("mouseover", (e) => {
   const btn = e.target.closest(".tip");
   if (!btn) return;
   const r = btn.getBoundingClientRect();
-  const tw = Math.min(380, window.innerWidth * 0.9);
-  const ideal = r.left;
-  const clamped = Math.max(8, Math.min(ideal, window.innerWidth - tw - 8));
-  btn.style.setProperty("--tip-x", (clamped - r.left) + "px");
+
+  // Horizontal: clamp to viewport (position: fixed uses viewport coords directly)
+  const tw = Math.min(380, window.innerWidth - 16);
+  const left = Math.max(8, Math.min(r.left, window.innerWidth - tw - 8));
+  btn.style.setProperty("--tip-left", left + "px");
+
+  // Vertical: show below when button is in the top half of the viewport
+  if (r.top < window.innerHeight / 2) {
+    btn.style.setProperty("--tip-top", (r.bottom + 10) + "px");
+    btn.style.setProperty("--tip-bottom", "auto");
+  } else {
+    btn.style.setProperty("--tip-top", "auto");
+    btn.style.setProperty("--tip-bottom", (window.innerHeight - r.top + 10) + "px");
+  }
 });

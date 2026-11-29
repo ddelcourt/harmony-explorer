@@ -719,7 +719,24 @@ function stp(nm, m) {
 }
 function score() {
   const el = $("#sc");
-  if (!el || !P.length) return;
+  if (!el) return;
+  if (!P.length) {
+    const col = "var(--fg)", tb = 98, bb = 188, W = 600, H = 246;
+    const ln = (x1, y1, x2, y2, w) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w || 1}"/>`;
+    const g = (n, x, y) =>
+      `<path transform="translate(${x} ${y}) scale(${SS})" d="${GL[n]}" fill="${col}"/>`;
+    let o = "";
+    [tb, bb].forEach(B => {
+      for (let k = 0; k < 5; k++) o += ln(0, B - k * SS, W - 6, B - k * SS);
+    });
+    o += ln(1, tb - 4*SS, 1, bb, 1.5) + g("gClef", 8, tb - SS) + g("fClef", 8, bb - 3*SS);
+    o += ln(W - 6, tb - 4*SS, W - 6, bb) + ln(W - 12, tb - 4*SS, W - 12, bb, 3);
+    el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    el.style.width = "100%"; el.style.maxWidth = W + "px"; el.style.height = "auto";
+    el.innerHTML = o;
+    return;
+  }
   const u = 44,
     x0 = 40,
     tb = 98,
@@ -818,8 +835,9 @@ function score() {
       bt += p.b;
     });
   }
-  const BARSPR = 4, ROW_H = 256;
-  const wd = P.map((p, i) => Math.max(p.b * u, ar || phr ? LY[i].w : 92));
+  const BARSPR = 8, ROW_H = 256;
+  // Even bar widths: chord mode uses p.b * u exactly (no minimum); arp/phrase keeps content width
+  const wd = P.map((p, i) => ar || phr ? LY[i].w : p.b * u);
 
   // Assign each chord to a row and compute its x within that row
   const chordRow = [], xs = [];
@@ -834,7 +852,9 @@ function score() {
     bAcc += p.b;
   });
   const numRows = P.length ? Math.max(...chordRow) + 1 : 1;
-  const rowEndX = Array.from({ length: numRows }, (_, r) => (rPx[r] || x0) + 24);
+  // Chord mode: all rows same fixed width (even bars, sheet-music style)
+  const fixedRowW = (!ar && !phr) ? (x0 + BARSPR * 4 * u + 24) : null;
+  const rowEndX = Array.from({ length: numRows }, (_, r) => fixedRowW || ((rPx[r] || x0) + 24));
   const W = Math.max(...rowEndX);
   const TOTAL_H = (numRows - 1) * ROW_H + 246;
 
@@ -993,11 +1013,32 @@ function gstate() {
       temp: +$("#gt").value,
       seed: Math.max(1, Math.floor(+$("#sd").value) || 1),
     },
+    vel: {
+      f: +($("#nv")?.value ?? 1.85),
+      lo: +($("#nvlo")?.value ?? 0.85),
+      hi: +($("#nvhi")?.value ?? 1.15),
+    },
+    ui: {
+      re: $("#re").checked, fr: +$("#fr").value, fz: +$("#fz").value,
+      de: $("#de").checked, fd: +$("#fd").value, ff: +$("#ff").value, ft: $("#ft").value,
+      ce: $("#ce").checked, fc: +$("#fc").value, fa: +$("#fa").value, fe: +$("#fe").value,
+      kon: $("#kon").checked, kth: +$("#kth").value, kkn: +$("#kkn").value,
+      krt: +$("#krt").value, kat: +$("#kat").value, krl: +$("#krl").value,
+      fv: +$("#fv").value,
+      src: $("#src").value, in: +$("#in").value, vt: $("#vt").value,
+      ea: +$("#ea").value, ed: +$("#ed").value, es: +$("#es").value, ey: +$("#ey").value,
+      bpm: +$("#bpm").value, lp: $("#lp").checked, rl: $("#rl").checked,
+      ap2: $("#ap2").value, ar: $("#ar").value, pdn: $("#pdn").value, fk2: $("#fk2").value,
+      pm: document.querySelector("[data-pm][aria-checked='true']")?.dataset.pm || "chords",
+      rephrase: document.getElementById("rephrase")?.getAttribute("aria-checked") === "true",
+      nt: $("#nt").value, lb: $("#lb").checked,
+      title: $("#sn")?.value || "",
+    },
   };
 }
 function gapply(s) {
   if (!s || s.app != "jazz-harmony-engine")
-    throw Error("This is not a Jazz Harmony Engine save.");
+    throw Error("This is not a Harmony Explorer save.");
   const g = s.gen || s;
   if (
     !KEYS.includes(g.key) ||
@@ -1026,6 +1067,36 @@ function gapply(s) {
   $("#gb").value = +g.bars;
   $("#gt").value = Math.round(+g.temp);
   $("#sd").value = Math.max(1, Math.floor(+g.seed) || 1);
+  if (s.vel) {
+    if ($("#nv") && s.vel.f) $("#nv").value = +s.vel.f;
+    if ($("#nvlo") && s.vel.lo) $("#nvlo").value = +s.vel.lo;
+    if ($("#nvhi") && s.vel.hi) $("#nvhi").value = +s.vel.hi;
+  }
+  if (s.ui) {
+    const u = s.ui;
+    const sv = (id, v) => { if (v !== undefined) { const e = document.getElementById(id); if (e) e.value = v; } };
+    const sc = (id, v) => { if (v !== undefined) { const e = document.getElementById(id); if (e) e.checked = !!v; } };
+    sc("re", u.re); sv("fr", u.fr); sv("fz", u.fz);
+    sc("de", u.de); sv("fd", u.fd); sv("ff", u.ff); sv("ft", u.ft);
+    sc("ce", u.ce); sv("fc", u.fc); sv("fa", u.fa); sv("fe", u.fe);
+    sc("kon", u.kon); sv("kth", u.kth); sv("kkn", u.kkn);
+    sv("krt", u.krt); sv("kat", u.kat); sv("krl", u.krl); sv("fv", u.fv);
+    sv("src", u.src); sv("in", u.in); sv("vt", u.vt);
+    sv("ea", u.ea); sv("ed", u.ed); sv("es", u.es); sv("ey", u.ey);
+    sv("bpm", u.bpm); sc("rl", u.rl);
+    sv("ap2", u.ap2); sv("ar", u.ar); sv("pdn", u.pdn); sv("fk2", u.fk2);
+    sc("lb", u.lb); sv("nt", u.nt); sv("sn", u.title);
+    if (u.lp !== undefined) {
+      sc("lp", u.lp);
+      const lpb = document.getElementById("lpb");
+      if (lpb) lpb.setAttribute("aria-pressed", String(!!u.lp));
+    }
+    if (u.rephrase !== undefined) {
+      const rpb = document.getElementById("rephrase");
+      if (rpb) rpb.setAttribute("aria-checked", String(!!u.rephrase));
+    }
+    if (u.pm) document.querySelector('[data-pm="' + u.pm + '"]')?.click();
+  }
   setProg(
     doc.map((x) => x.s),
     doc.map((x) => x.b),
@@ -1062,7 +1133,21 @@ function renderSaves() {
 }
 function seqGrid() {
   const el = $("#sq");
-  if (!el || !P.length) return;
+  if (!el) return;
+  if (!P.length) {
+    const lw = 54, sw = 13, hh = 34, beats = 32, W = lw + beats * sw + 16, H = 50;
+    const ln = (x1, y1, x2, y2, col, w) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w || 1}"/>`;
+    let o = ln(lw, hh, lw + beats * sw, hh, "var(--line)") +
+            ln(lw, hh + 16, lw + beats * sw, hh + 16, "var(--line)");
+    for (let k = 0; k <= beats; k++)
+      o += ln(lw + k * sw, hh, lw + k * sw, hh + 16,
+        k % 16 === 0 ? "var(--fg)" : k % 4 === 0 ? "var(--bd)" : "var(--line)",
+        k % 16 === 0 ? 1.4 : 1);
+    el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    el.style.width = "100%"; el.style.maxWidth = W + "px"; el.style.height = "auto";
+    el.innerHTML = o; SQ = null; return;
+  }
   const sw = 13,
     rh = 17,
     lw = 54,
@@ -1100,46 +1185,85 @@ function seqGrid() {
     st.push(s0);
     s0 += cnt;
   });
-  const ms = [...rows.keys()].sort((a, b) => b - a),
-    W = lw + s0 * sw + 16,
-    H = hh + ms.length * rh + 8,
-    X = (a) => lw + a * sw;
-  let o = "";
-  ms.forEach((m, k) => {
-    if ([1, 3, 6, 8, 10].includes(m % 12))
-      o += `<rect x="${lw}" y="${hh + k * rh}" width="${s0 * sw}" height="${rh}" fill="var(--line)" opacity=".5"/>`;
-    o += `<text x="${lw - 8}" y="${hh + k * rh + rh / 2 + 4}" font-size="11" text-anchor="end" fill="var(--mut)">${rows.get(m)}</text>`;
-  });
+  const ms = [...rows.keys()].sort((a, b) => b - a);
+  const BARSPR_SQ = 8;
+  const UPR = BARSPR_SQ * 16; // sixteenth-note units per row
+  const numR = Math.max(1, Math.ceil(s0 / UPR));
+  const rowH = hh + ms.length * rh + 8;
+  const GAP = 20;
+  const STRIDE = rowH + GAP;
+  const rowW = lw + UPR * sw + 16;
+  const X = (k) => lw + k * sw; // x within a row
+  const rowBufs = Array.from({ length: numR }, () => "");
+
+  // Per-row: pitch labels, background shading, grid lines
+  for (let r = 0; r < numR; r++) {
+    const rStart = r * UPR;
+    const rEnd = Math.min(s0, rStart + UPR);
+    const rW = X(rEnd - rStart) + 16;
+    ms.forEach((m, k) => {
+      if ([1, 3, 6, 8, 10].includes(m % 12))
+        rowBufs[r] += `<rect x="${lw}" y="${hh + k * rh}" width="${(rEnd - rStart) * sw}" height="${rh}" fill="var(--line)" opacity=".5"/>`;
+      rowBufs[r] += `<text x="${lw - 8}" y="${hh + k * rh + rh / 2 + 4}" font-size="11" text-anchor="end" fill="var(--mut)">${rows.get(m)}</text>`;
+    });
+    for (let k = 0; k <= ms.length; k++)
+      rowBufs[r] += `<line x1="${lw}" x2="${rW}" y1="${hh + k * rh}" y2="${hh + k * rh}" stroke="var(--line)"/>`;
+    for (let k = rStart; k <= rEnd; k++) {
+      const kx = k - rStart;
+      rowBufs[r] += `<line x1="${X(kx)}" x2="${X(kx)}" y1="${hh}" y2="${rowH - 8}" stroke="${k % 16 == 0 ? "var(--fg)" : k % 4 == 0 ? "var(--bd)" : "var(--line)"}" stroke-width="${k % 16 == 0 ? 1.4 : 1}"/>`;
+    }
+  }
+
+  // Chord highlights and labels
   P.forEach((p, i) => {
+    const r = Math.floor(st[i] / UPR);
+    const xInR = st[i] - r * UPR;
     if (i == cur)
-      o += `<rect x="${X(st[i])}" y="0" width="${p.b * 4 * sw}" height="${H}" fill="var(--line)" opacity=".55"/>`;
-    o += `<text x="${X(st[i]) + 4}" y="20" font-size="14" font-weight="600" fill="var(--fg)">${disp(p.s)}</text>`;
+      rowBufs[r] += `<rect x="${X(xInR)}" y="0" width="${p.b * 4 * sw}" height="${rowH}" fill="var(--line)" opacity=".55"/>`;
+    rowBufs[r] += `<text x="${X(xInR) + 4}" y="20" font-size="14" font-weight="600" fill="var(--fg)">${disp(p.s)}</text>`;
   });
-  for (let k = 0; k <= s0; k++)
-    o += `<line x1="${X(k)}" x2="${X(k)}" y1="${hh}" y2="${H - 8}" stroke="${k % 16 == 0 ? "var(--fg)" : k % 4 == 0 ? "var(--bd)" : "var(--line)"}" stroke-width="${k % 16 == 0 ? 1.4 : 1}"/>`;
-  for (let k = 0; k <= ms.length; k++)
-    o += `<line x1="${lw}" x2="${X(s0)}" y1="${hh + k * rh}" y2="${hh + k * rh}" stroke="var(--line)"/>`;
-  ev.forEach(
-    (e) =>
-      (o += `<rect x="${X(e.a) + 1}" y="${hh + ms.indexOf(e.m) * rh + 2}" width="${Math.max(3, (e.b - e.a) * sw - 2)}" height="${rh - 4}" fill="var(--${e.r})" opacity="${e.o}"/>`),
-  );
-  SQ = { lw, sw, n: s0, st };
-  const x0 = X(st[Math.min(cur, st.length - 1)]);
-  o += `<line id="sqh" x1="${x0}" x2="${x0}" y1="${hh - 6}" y2="${H - 8}" stroke="var(--acc)" stroke-width="2"/>`;
-  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  // Note events (split across rows if needed)
+  ev.forEach((e) => {
+    const rA = Math.floor(e.a / UPR);
+    const rB = Math.min(numR - 1, Math.floor((e.b - 0.001) / UPR));
+    const ky = hh + ms.indexOf(e.m) * rh + 2;
+    if (rA === rB) {
+      const xA = X(e.a - rA * UPR), xB = X(e.b - rA * UPR);
+      rowBufs[rA] += `<rect x="${xA + 1}" y="${ky}" width="${Math.max(3, xB - xA - 2)}" height="${rh - 4}" fill="var(--${e.r})" opacity="${e.o}"/>`;
+    } else {
+      const xA = X(e.a - rA * UPR), xEndA = X(UPR);
+      rowBufs[rA] += `<rect x="${xA + 1}" y="${ky}" width="${Math.max(3, xEndA - xA - 2)}" height="${rh - 4}" fill="var(--${e.r})" opacity="${e.o}"/>`;
+      const xB = X(e.b - rB * UPR);
+      rowBufs[rB] += `<rect x="${lw + 1}" y="${ky}" width="${Math.max(3, xB - lw - 2)}" height="${rh - 4}" fill="var(--${e.r})" opacity="${e.o}"/>`;
+    }
+  });
+
+  // Combine rows; playhead as absolute top-level element
+  const curSt = st[Math.min(cur, st.length - 1)] || 0;
+  const hRow = Math.floor(curSt / UPR);
+  const hX = X(curSt - hRow * UPR);
+  const hY1 = hRow * STRIDE + hh - 6, hY2 = hRow * STRIDE + rowH - 8;
+  const combined =
+    rowBufs.map((b, r) => `<g transform="translate(0,${r * STRIDE})">${b}</g>`).join("") +
+    `<line id="sqh" x1="${hX}" x2="${hX}" y1="${hY1}" y2="${hY2}" stroke="var(--acc)" stroke-width="2"/>`;
+  SQ = { lw, sw, n: s0, st, UPR, STRIDE, hh, rowH };
+  el.setAttribute("viewBox", `0 0 ${rowW} ${numR * STRIDE}`);
   el.style.width = "100%";
-  el.style.maxWidth = W + "px";
+  el.style.maxWidth = rowW + "px";
   el.style.height = "auto";
-  el.innerHTML = o;
+  el.innerHTML = combined;
 }
 function sqHead(i, dt) {
   const h = document.getElementById("sqh");
   if (!h || !SQ || i >= SQ.st.length || !P[i]) return;
-  const x =
-    SQ.lw +
-    (SQ.st[i] + Math.min(dt / (60 / +$("#bpm").value / 4), P[i].b * 4)) * SQ.sw;
-  h.setAttribute("x1", x);
-  h.setAttribute("x2", x);
+  const absU = SQ.st[i] + Math.min(dt / (60 / +$("#bpm").value / 4), P[i].b * 4);
+  const r = Math.floor(absU / SQ.UPR);
+  const x = SQ.lw + (absU - r * SQ.UPR) * SQ.sw;
+  const y1 = r * SQ.STRIDE + SQ.hh - 6;
+  const y2 = r * SQ.STRIDE + SQ.rowH - 8;
+  h.setAttribute("x1", x); h.setAttribute("x2", x);
+  h.setAttribute("y1", y1); h.setAttribute("y2", y2);
 }
 let PV = null;
 function previewChord(sym) {
@@ -1459,7 +1583,7 @@ function gtrVoice(c) {
 function guitar(c) {
   const el = $("#gtr");
   if (!el) return;
-  const v = gtrVoice(c),
+  const v = c ? gtrVoice(c) : null,
     Y = (i) => 34 + (5 - i) * 28,
     on = $("#lb").checked,
     tx = (x, y, t, sz, col, a, ex) =>
@@ -1527,10 +1651,9 @@ function guitar(c) {
       }
     });
   el.innerHTML = o;
-  $("#gtx").textContent = v
-    ? "Frets, low E to high e: " +
-      v.map((f) => (f === null ? "x" : f)).join(" ") +
-      "."
+  const gtxEl = $("#gtx");
+  if (gtxEl) gtxEl.textContent = !c ? "" : v
+    ? "Frets, low E to high e: " + v.map((f) => (f === null ? "x" : f)).join(" ") + "."
     : "No simple guitar voicing was found for this chord.";
 }
 let P = [],
@@ -1583,8 +1706,7 @@ function show(i) {
     $("#cn").textContent = "";
     $("#info").innerHTML = "";
     draw(null, null);
-    const gtrEl = $("#gtr"); if (gtrEl) gtrEl.innerHTML = "";
-    const gtxEl = $("#gtx"); if (gtxEl) gtxEl.textContent = "";
+    guitar(null);
     score();
     seqGrid();
     return;
