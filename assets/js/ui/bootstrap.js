@@ -176,6 +176,10 @@ $("#chartb").addEventListener("drop", (e) => {
   const finalIdx = _dragSrc < insertAt ? insertAt - 1 : insertAt;
   apply(d, finalIdx);
 });
+// Flags used to coordinate wiki play with "Add to progression"
+let _wikiChartOrig = null; // the real chart fn, set while wiki is playing
+let _wikiSnapDirty = false; // true when data-wa was clicked during wiki play
+
 $("#wl").onclick = (e) => {
   const wa = e.target.dataset.wa;
   if (wa != null) {
@@ -192,6 +196,12 @@ $("#wl").onclick = (e) => {
       return;
     }
     $("#ed-err").textContent = "";
+    // If wiki play overrode chart, restore it before apply() calls it
+    if (_wikiChartOrig) {
+      chart = _wikiChartOrig;
+      _wikiChartOrig = null;
+      _wikiSnapDirty = true; // tell restore loop not to reset P/V/CS
+    }
     apply(d, P.length);
     return;
   }
@@ -204,6 +214,8 @@ $("#wl").onclick = (e) => {
   const userChartHtml = $("#chartb").innerHTML;
   // Freeze the play-bar chart so wiki chords don't overwrite it during playback
   const _chart = chart;
+  _wikiChartOrig = _chart;
+  _wikiSnapDirty = false;
   chart = () => { $("#chartb").innerHTML = userChartHtml; };
   const wSyms = w.s.map((x) => degRoot(k, x[0]) + x[1]);
   CS = wSyms.map(parse);
@@ -221,8 +233,14 @@ $("#wl").onclick = (e) => {
     if (AUD.run) { requestAnimationFrame(restore); return; }
     if (playBtn) { playBtn.classList.remove("wi-playing"); playBtn.blur(); }
     chart = _chart;
-    P = snap.P; V = snap.V; CS = snap.CS; cur = snap.cur;
-    show(cur);
+    _wikiChartOrig = null;
+    if (!_wikiSnapDirty) {
+      P = snap.P; V = snap.V; CS = snap.CS; cur = snap.cur;
+      show(cur);
+    } else {
+      _wikiSnapDirty = false;
+      show(cur); // show the progression with newly added chords
+    }
   };
   requestAnimationFrame(restore);
 };
