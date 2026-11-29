@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local dev server logs
+*.log
+
+# Local soundfont files (can be large)
+*.sf2
+*.sf3
+*.dls
+
+# Archive — legacy monolithic files kept locally but not tracked
+archive/

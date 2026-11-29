@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Jazz Harmony Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=dark_mode,fullscreen,fullscreen_exit,light_mode,tune" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+  </head>
+  <body class="bus-collapsed">
+    <div class="top-actions">
+      <button id="theme-toggle" aria-label="Toggle theme" title="Switch to dark mode"><span class="material-symbols-outlined">dark_mode</span></button>
+      <button id="fs-toggle" aria-label="Toggle fullscreen" title="Enter fullscreen"><span class="material-symbols-outlined">fullscreen</span></button>
+      <button id="bus-toggle" aria-label="Toggle master bus" title="Show master bus"><span class="material-symbols-outlined">tune</span></button>
+    </div>
+    <div class="app">
+      <aside class="bus" aria-label="Master bus">
+        <h2>Master bus <button class="tip" data-tip="Every sound passes through these effects in parallel, then a compressor and the master fader.">i</button></h2>
+        <div class="mod">
+          <div class="mh">
+            <h3>Reverb</h3>
+            <label class="ck"
+              ><input id="re" type="checkbox" checked /> On</label
+            >
+          </div>
+          <div class="fd">
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fr"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.2"
+                  aria-label="Reverb mix"
+                />
+              </div>
+              <span>Mix</span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fz"
+                  type="range"
+                  min="0.5"
+                  max="4"
+                  step="0.1"
+                  value="2"
+                  aria-label="Reverb size"
+                />
+              </div>
+              <span>Size</span>
+            </div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="mh">
+            <h3>Delay</h3>
+            <label class="ck"
+              ><input id="de" type="checkbox" /> On</label
+            >
+          </div>
+          <div class="fd">
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fd"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0"
+                  aria-label="Delay mix"
+                />
+              </div>
+              <span>Mix</span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="ff"
+                  type="range"
+                  min="0"
+                  max="0.85"
+                  step="0.01"
+                  value="0.35"
+                  aria-label="Delay feedback"
+                />
+              </div>
+              <span>Feedback</span>
+            </div>
+          </div>
+          <label for="ft" style="margin-top: 5px">Time</label
+          ><select id="ft">
+            <option value=".5">1/8</option>
+            <option value=".75" selected>Dotted 1/8</option>
+            <option value="1">1/4</option>
+            <option value=".25">1/16</option>
+          </select>
+        </div>
+        <div class="mod">
+          <div class="mh">
+            <h3>Chorus</h3>
+            <label class="ck"
+              ><input id="ce" type="checkbox" /> On</label
+            >
+          </div>
+          <div class="fd">
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fc"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0"
+                  aria-label="Chorus mix"
+                />
+              </div>
+              <span>Mix</span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fa"
+                  type="range"
+                  min="0.1"
+                  max="4"
+                  step="0.1"
+                  value="0.8"
+                  aria-label="Chorus rate"
+                />
+              </div>
+              <span>Rate</span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fe"
+                  type="range"
+                  min="0"
+                  max="8"
+                  step="0.5"
+                  value="3"
+                  aria-label="Chorus depth"
+                />
+              </div>
+              <span>Depth</span>
+            </div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="mh">
+            <h3>Compressor</h3>
+            <label class="ck"
+              ><input id="kon" type="checkbox" checked /> On</label
+            >
+          </div>
+          <div class="fd" style="gap: 14px; flex-wrap: wrap">
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="kth"
+                  type="range"
+                  min="-60"
+                  max="0"
+                  step="1"
+                  value="-14"
+                  aria-label="Compressor threshold"
+                />
+              </div>
+              <span>Threshold</span><span id="kthv" class="rd"></span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="kkn"
+                  type="range"
+                  min="0"
+                  max="40"
+                  step="1"
+                  value="30"
+                  aria-label="Compressor knee"
+                />
+              </div>
+              <span>Knee</span><span id="kknv" class="rd"></span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="krt"
+                  type="range"
+                  min="1"
+                  max="20"
+                  step="0.5"
+                  value="4"
+                  aria-label="Compressor ratio"
+                />
+              </div>
+              <span>Ratio</span><span id="krtv" class="rd"></span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="kat"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="3"
+                  aria-label="Compressor attack"
+                />
+              </div>
+              <span>Attack</span><span id="katv" class="rd"></span>
+            </div>
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="krl"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  step="10"
+                  value="250"
+                  aria-label="Compressor release"
+                />
+              </div>
+              <span>Release</span><span id="krlv" class="rd"></span>
+            </div>
+          </div>
+        </div>
+        <div class="mod">
+          <div class="mh"><h3>Master</h3></div>
+          <div class="fd">
+            <div class="fa">
+              <div class="vw">
+                <input
+                  id="fv"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value="0.8"
+                  aria-label="Master volume"
+                />
+              </div>
+              <span>Volume</span>
+            </div>
+            <div class="fa">
+              <div class="mtr"><i id="mt"></i></div>
+              <span>Level</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <div class="w">
+          <header>
+            <h1>Jazz Harmony Engine <button class="tip" data-tip="Build any chord, see it on the keys, hear it voiced, and explore classic progressions.">i</button></h1>
+          </header>
+          <section>
+            <h2>Explore</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab" role="tab" data-p="p1" aria-selected="true">
+                Chord dictionary</button
+              ><button class="tab" role="tab" data-p="p2" aria-selected="false">
+                Progression wiki</button
+              ><button class="tab" role="tab" data-p="p3" aria-selected="false">
+                Generator</button
+              ><button class="tab" role="tab" data-p="p6" aria-selected="false">
+                Synth</button
+              ><button class="tab" role="tab" data-p="p5" aria-selected="false">
+                Save and load</button
+              ><button class="tab" role="tab" data-p="p4" aria-selected="false">
+                Settings
+              </button>
+            </div>
+            <div id="p1">
+              <h3>Chord dictionary <button class="tip" data-tip="Choose a root and a quality. The chord symbol is built for you, and you can also type one. The piano and the table below preview the chord. Your progression only changes if you press Use as progression or Add to progression.">i</button></h3>
+              <div class="cd">
+                <div>
+                  <label>Root</label>
+                  <div id="rn"></div>
+                  <label style="margin-top: 18px">Quality</label>
+                  <div id="qg"></div>
+                </div>
+                <div class="cs">
+                  <label for="cs">Chord symbol <button class="tip" data-tip="Typed symbols may use any notation: CM7, CΔ7, C-7, Cø7, C7#9, C13b9, C7alt, or a slash chord such as C/E.">i</button></label
+                  ><input id="cs" value="Cmaj7" /><button id="ch" class="p" style="margin-top: 8px; width: 100%">
+                    Hear chord</button
+                  ><button id="cr" style="margin-top: 6px; width: 100%">
+                    Replace selected chord</button
+                  ><button id="ca" style="margin-top: 6px; width: 100%">
+                    Add to progression
+                  </button>
+                  <p class="err" id="er" role="alert"></p>
+                </div>
+              </div>
+              <p class="m" id="ddl" style="margin-top: 14px"></p>
+              <div id="dd"></div>
+            </div>
+            <div id="p2" hidden>
+              <h3>Progression wiki <button class="tip" data-tip="Entries are drafts. Sources are pending and nothing here is verified yet. Chord names, notes and guide tones are computed; descriptions and examples still need sources.">i</button></h3>
+              <div style="max-width: 240px; margin: 8px 0">
+                <label for="wk">Key</label
+                ><select id="wk"></select>
+              </div>
+              <div id="wl"></div>
+            </div>
+            <div id="p3" hidden>
+              <h3>Generator <button class="tip" data-tip="Generate fills your progression with new chords from the settings below. Chords marked Keep stay where they are, so you can lock the ones you like and generate the rest again. The settings apply when you press Generate, and Undo brings back the previous progression. The same seed and settings always give the same chords, and generated sequences end on V so a loop returns to the first chord.">i</button></h3>
+              <div class="gen">
+                <div>
+                  <label for="gk">Key</label
+                  ><select id="gk"></select>
+                </div>
+                <div>
+                  <label for="gb">Bars</label
+                  ><select id="gb">
+                    <option>4</option>
+                    <option selected>8</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="gt">Harmonic temperature</label
+                  ><select id="gt">
+                    <option value="0">0 · Diatonic</option>
+                    <option value="1" selected>1 · Functional</option>
+                    <option value="2">2 · Colourful</option>
+                    <option value="3">3 · Adventurous</option></select
+                  ><span id="gtl" hidden></span>
+                </div>
+                <div>
+                  <label for="sd">Seed</label><input id="sd" type="number" />
+                </div>
+                <div class="g">
+                  <button id="gn" class="p">Generate</button
+                  ><button id="ns">New seed</button>
+                </div>
+              </div>
+              <div id="gan"></div>
+            </div>
+            <div id="p6" hidden>
+              <h3>Synth <button class="tip" data-tip="All 128 General MIDI instruments are available. SpessaSynth (default) auto-downloads GeneralUser GS (~30 MB) on first use and plays every program from the soundfont. Click Load soundfont file to use your own SF2, SF3, or DLS file. The Built-in preview synth needs no download; it covers 16 waveform presets and falls back to the nearest one for other programs — use it with the ADSR envelope below.">i</button></h3>
+              <div class="bar">
+                <div>
+                  <label for="src">Sound source</label
+                  ><select id="src">
+                    <option value="builtin">Built-in preview synth</option>
+                    <option value="spessa" selected>
+                      SpessaSynth soundfont
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label for="in">Instrument</label
+                  ><select id="in"></select>
+                </div>
+                <div>
+                  <label for="vt">Voicing <button class="tip" data-tip="Close: all notes packed within one octave — compact, dense sound. Drop 2: start from a close voicing, then drop the second-highest note down an octave — the classic open jazz sound used by pianists and arrangers. Shell: only the root, 3rd and 7th — the minimum three notes that define the chord quality, clean and transparent. Rootless A: omit the root and keep the colour tones (3rd, 7th, extensions) in the lower A position — a staple jazz piano comping layout. Rootless B: same idea but the upper B position inversion — the two rootless voicings alternate naturally under a melody.">i</button></label
+                  ><select id="vt">
+                    <option value="rootlessA">Rootless A</option>
+                    <option value="rootlessB">Rootless B</option>
+                    <option value="shell">Shell</option>
+                    <option value="close">Close</option>
+                    <option value="drop2">Drop 2</option>
+                  </select>
+                </div>
+              </div>
+              <div class="r" style="margin: 8px 0 12px">
+                <button id="sf-load" type="button">Load soundfont file</button>
+                <input
+                  id="sf-file"
+                  type="file"
+                  accept=".sf2,.sf3,.dls,.sfogg"
+                  hidden
+                />
+                <span id="sf-status" class="m"
+                  >No soundfont loaded (SpessaSynth).</span
+                >
+              </div>
+              <div id="adsr-wrap">
+              <h3 style="margin: 20px 0 8px">Envelope (ADSR) <button class="tip" data-tip="These controls only apply to the Built-in synth. SpessaSynth drives its own envelopes from the soundfont — the sliders have no effect while SpessaSynth is selected. Switch to Built-in in the Source menu above to use them. Attack is the fade-in time. Decay is how long the level takes to fall to the Sustain level. Sustain is the level held while the note lasts. Release is the fade-out after the note ends.">i</button></h3>
+              <div class="adsr">
+                <svg
+                  id="adsr"
+                  role="img"
+                  aria-label="ADSR envelope graph: attack, decay, sustain, release"
+                  viewBox="0 0 640 232"
+                  style="
+                    display: block;
+                    width: 100%;
+                    height: auto;
+                    font-family:
+                      Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif;
+                  "
+                ></svg>
+                <div class="ar4">
+                  <div class="sb">
+                    <label for="ea"
+                      >Attack <span id="eav" class="v"></span></label
+                    ><input
+                      id="ea"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step=".005"
+                      value="0.1"
+                    />
+                  </div>
+                  <div class="sb">
+                    <label for="ed"
+                      >Decay <span id="edv" class="v"></span></label
+                    ><input
+                      id="ed"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step=".005"
+                      value="0.5"
+                    />
+                  </div>
+                  <div class="sb">
+                    <label for="es"
+                      >Sustain <span id="esv" class="v"></span></label
+                    ><input
+                      id="es"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step=".005"
+                      value="0"
+                    />
+                  </div>
+                  <div class="sb">
+                    <label for="ey"
+                      >Release <span id="eyv" class="v"></span></label
+                    ><input
+                      id="ey"
+                      type="range"
+                      min="0"
+                      max="1"
+                      step=".005"
+                      value="0.3"
+                    />
+                  </div>
+                </div>
+                <div class="g" style="margin-top: 14px">
+                  <button id="er0">Reset to the instrument’s envelope</button>
+                </div>
+              </div>
+              </div><!-- /adsr-wrap -->
+            </div>
+            <div id="p5" hidden>
+              <h3>Save and load <button class="tip" data-tip="These saves hold your whole progression (chords, lengths and Kept chords) and the Generator settings. Your work is also saved automatically in this browser and restored when you return. You can keep named saves, or export and import a file.">i</button></h3>
+              <div class="gen">
+                <div>
+                  <label for="sn">Save name</label
+                  ><input id="sn" maxlength="40" placeholder="My progression" />
+                </div>
+                <div class="g">
+                  <button id="pb-copy">Copy Progression</button
+                  ><button id="sv" class="p">Save</button
+                  ><button id="ex">Export file</button
+                  ><button id="imb">Import file</button
+                  ><input
+                    id="im"
+                    type="file"
+                    accept=".json,application/json"
+                    hidden
+                  />
+                </div>
+              </div>
+              <p class="m" id="ss" role="status" style="margin: 8px 0"></p>
+              <div id="sl"></div>
+            </div>
+            <div id="p4" hidden>
+              <h3>Settings</h3>
+              <div class="bar">
+                <div>
+                  <label for="nt">Chord notation</label
+                  ><select id="nt">
+                    <option value="std">Cmaj7, Cm7</option>
+                    <option value="sym">CΔ7, C-7</option>
+                  </select>
+                </div>
+                <label class="ck"
+                  ><input id="lb" type="checkbox" checked /> Show key
+                  labels</label
+                >
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>Score <button class="tip" data-tip="The current progression as played, on a grand staff: the bass note and lower voices on the bass staff, upper voices on the treble staff. Notes are written as they sound, with every alteration shown as an accidental. When an arpeggio, a phrase or funk is selected in Play mode, the notes are written as they are played. Funk hits carry a staccato dot, and the swing is not written.">i</button></h2>
+            <div class="pw">
+              <svg
+                id="sc"
+                role="img"
+                aria-label="Score of the current progression"
+                style="
+                  display: block;
+                  font-family:
+                    Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif;
+                "
+              ></svg>
+            </div>
+          </section>
+          <section aria-label="Current chord">
+            <h2>Current chord</h2>
+            <p class="m" id="pvn" hidden>
+              Previewing a chord from the dictionary. Your progression is
+              unchanged.
+              <button
+                id="pvb"
+                style="
+                  height: 28px;
+                  padding: 0 10px;
+                  font-size: 12px;
+                  margin-left: 8px;
+                "
+              >
+                Back to the progression
+              </button>
+            </p>
+            <div class="pw">
+              <svg id="pk" class="pk" role="img" viewBox="0 0 638 118"></svg>
+            </div>
+            <div class="lg">
+              <span><i style="background: var(--root)"></i>Root (R)</span
+              ><span
+                ><i style="background: var(--guide)"></i>Guide tones (3rd,
+                7th)</span
+              ><span
+                ><i style="background: var(--ext)"></i>Extensions and
+                alterations</span
+              ><span><i style="background: var(--oth)"></i>Other tones</span>
+            </div>
+          </section>
+          <section>
+            <h2>Guitar <button class="tip" data-tip="A tab and a fretboard diagram of the current chord, in standard tuning (E A D G B E). On the fretboard the dots are labelled with the role of each note. It is a playable guitar voicing of the chord, so it is not the same set of notes as the piano voicing.">i</button></h2>
+            <div class="pw">
+              <svg
+                id="gtr"
+                role="img"
+                aria-label="Guitar tab of the current chord"
+                viewBox="0 0 600 204"
+                style="
+                  display: block;
+                  width: 100%;
+                  max-width: 660px;
+                  height: auto;
+                  font-family:
+                    Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif;
+                "
+              ></svg>
+            </div>
+            <p class="m" id="gtx"></p>
+          </section>
+          <section>
+            <h2>Sequencer grid <button class="tip" data-tip="The same progression as a grid: one column per sixteenth note, one row per pitch, coloured by role. Block chords are held across the chord; an arpeggio shows each note where it is played. The red line follows playback. In Phrase and Funk modes the grid shows the notes as played, and soft funk hits are lighter.">i</button></h2>
+            <div class="pw">
+              <svg
+                id="sq"
+                role="img"
+                aria-label="Sequencer grid of the current progression"
+                style="
+                  display: block;
+                  font-family:
+                    Inter, &quot;Helvetica Neue&quot;, Arial, sans-serif;
+                "
+              ></svg>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div id="chord-toast" aria-live="polite">
+      <div class="cn" id="cn"></div>
+      <p id="info"></p>
+    </div>
+    <div id="pb" role="toolbar" aria-label="Player">
+      <div class="pbr">
+        <button
+          id="play"
+          class="ib"
+          aria-label="Play"
+          aria-pressed="false"
+          title="Play"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path fill="currentColor" d="M8 5v14l11-7z" />
+          </svg></button
+        ><button id="stop" class="ib" aria-label="Stop" title="Stop">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" fill="currentColor" />
+          </svg></button
+        ><button
+          id="lpb"
+          class="ib"
+          aria-label="Loop"
+          aria-pressed="false"
+          title="Loop"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"
+            />
+          </svg></button
+        ><input id="lp" type="checkbox" hidden />
+        <div class="pbt">
+          <label for="bpm">BPM</label
+          ><input id="bpm" type="number" value="100" min="40" max="260" />
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Play mode">
+          <button role="radio" aria-checked="true" data-pm="chords">
+            Chords</button
+          ><button role="radio" aria-checked="false" data-pm="arp">
+            Arpeggio</button
+          ><button role="radio" aria-checked="false" data-pm="phrase">
+            Phrase</button
+          ><button role="radio" aria-checked="false" data-pm="funk">
+            Funk
+          </button>
+        </div>
+        <p id="pmd" hidden></p>
+        <div id="pm-chords" class="opts">
+          <label class="ck"
+            ><input id="rl" type="checkbox" /> Roll the chord, a slight stagger
+            from low to high</label
+          >
+        </div>
+        <div id="pm-arp" class="opts" hidden>
+          <div>
+            <label for="ap2">Pattern</label
+            ><select id="ap2">
+              <option value="up">Up</option>
+              <option value="down">Down</option>
+              <option value="ud">Up and down</option>
+              <option value="rnd">Random</option>
+            </select>
+          </div>
+          <div>
+            <label for="ar">Rate</label
+            ><select id="ar">
+              <option value="2">Eighths</option>
+              <option value="3">Triplets</option>
+              <option value="4" selected>Sixteenths</option>
+            </select>
+          </div>
+        </div>
+        <div id="pm-phrase" class="opts" hidden>
+          <div>
+            <label for="pdn">Density</label
+            ><select id="pdn">
+              <option value="light">Light: mostly single notes</option>
+              <option value="medium" selected>
+                Medium: a mix of one to three notes
+              </option>
+              <option value="full">Full: mostly two or three notes</option>
+            </select>
+          </div>
+        </div>
+        <div id="pm-funk" class="opts" hidden>
+          <div>
+            <label for="fk2">Density</label
+            ><select id="fk2">
+              <option value="sparse">Sparse</option>
+              <option value="medium" selected>Medium</option>
+              <option value="dense">Dense</option>
+            </select>
+          </div>
+        </div>
+        <input type="hidden" id="ph" value="" /><input
+          type="hidden"
+          id="ap"
+          value=""
+        /><input type="hidden" id="fk" value="" />
+      </div>
+      <div class="pb-chart-wrap">
+        <span class="err pb-err" id="ed-err"></span>
+        <div id="chartb" role="toolbar" aria-label="Chord progression"></div>
+        <button id="pb-clear" class="pb-copy-btn">Clear</button>
+      </div>
+    </div>
+    <div id="clear-popover" hidden>
+      <div id="clear-popover-box">
+        <p>Clear the chord progression?<br><small>This cannot be undone.</small></p>
+        <div class="g">
+          <button id="clear-confirm" class="p">Clear</button
+          ><button id="clear-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <script src="./assets/js/core/core.js"></script>
+    <script src="./assets/js/audio/audio.js"></script>
+    <script src="./assets/js/ui/bootstrap.js"></script>
+  </body>
+</html>
