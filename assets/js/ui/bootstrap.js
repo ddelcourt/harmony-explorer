@@ -344,13 +344,36 @@ $("#gtl").textContent = TL[1];
   "bpm",
 ].forEach((i) =>
   $("#" + i).addEventListener(i == "fz" ? "change" : "input", () => {
-    if (i == "fz" && bus) bus.cv.buffer = mkIR(+$("#fz").value);
+    if (i == "fz") setReverbSize(+$("#fz").value);
     applyFx();
     cmpUI();
     gsave();
   }),
 );
 cmpUI();
+function syncSpatial() {
+  const on = $("#sp-on").checked;
+  spatState.on = on;
+  spatState.az = on ? +$("#sp-az").value : 0;
+  spatState.dist = on ? +$("#sp-dist").value : 1;
+  spatState.spread = on ? +$("#sp-spd").value : 0;
+  spatState.apOn = $("#sp-ap").checked;
+  spatState.apRate = +$("#sp-arate").value;
+  spatState.apDepth = +$("#sp-adep").value;
+  if (on && !Tone) {
+    AC();
+    loadTone().then(applySpatial).catch(console.error);
+  } else if (ctx) {
+    applySpatial();
+  }
+  gsave();
+}
+["sp-az", "sp-dist", "sp-spd", "sp-arate", "sp-adep"].forEach((id) =>
+  document.getElementById(id).addEventListener("input", syncSpatial)
+);
+["sp-on", "sp-ap"].forEach((id) =>
+  document.getElementById(id).addEventListener("change", syncSpatial)
+);
 function copyProg() {
   const t = "[Chord Progression: " + P.map((p) => disp(p.s)).join(" - ") + "]",
     btn = $("#pb-copy"),

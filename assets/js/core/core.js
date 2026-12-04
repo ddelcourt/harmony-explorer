@@ -1746,6 +1746,10 @@ const WIKI = [
     d: "The basic cadence of jazz harmony: a minor seventh chord on the second degree moves to a dominant seventh, which resolves to the tonic.",
     vl: "Guide tones: the seventh of the ii chord falls by a half step to the third of the V chord, and the seventh of the V chord falls by a half step to the third of the tonic chord.",
     ex: "Examples to verify: Autumn Leaves, All the Things You Are.",
+    links: [
+      { t: "▶ Autumn Leaves – Miles Davis/Cannonball", u: "https://www.youtube.com/results?search_query=Autumn+Leaves+Miles+Davis+Cannonball+Adderley+1958" },
+      { t: "▶ All the Things You Are – Charlie Parker", u: "https://www.youtube.com/results?search_query=All+the+Things+You+Are+Charlie+Parker" },
+    ],
   },
   {
     t: "Minor ii–V–i",
@@ -1758,6 +1762,10 @@ const WIKI = [
     d: "A half-diminished chord on the second degree, a dominant with a flat ninth, then a minor tonic. The tonic is minor, so enter the minor key as the key.",
     vl: "Guide tones: the seventh of the iiø7 chord falls by a half step to the third of V7b9, and the seventh of V7b9 falls by a whole step to the minor third of the tonic chord.",
     ex: "Examples to verify: Blue Bossa, Autumn Leaves (minor section).",
+    links: [
+      { t: "▶ Blue Bossa – Joe Henderson", u: "https://www.youtube.com/results?search_query=Blue+Bossa+Joe+Henderson+Page+One" },
+      { t: "▶ Blue Bossa – Kenny Dorham", u: "https://www.youtube.com/results?search_query=Blue+Bossa+Kenny+Dorham" },
+    ],
   },
   {
     t: "Tritone substitution",
@@ -1808,6 +1816,10 @@ const WIKI = [
     d: "A minor tonic chord is held while one voice descends chromatically: the root, the major seventh, the minor seventh, then the sixth.",
     vl: "",
     ex: "Example to verify: the opening of My Funny Valentine.",
+    links: [
+      { t: "▶ My Funny Valentine – Chet Baker", u: "https://www.youtube.com/results?search_query=My+Funny+Valentine+Chet+Baker+1954" },
+      { t: "▶ My Funny Valentine – Miles Davis", u: "https://www.youtube.com/results?search_query=My+Funny+Valentine+Miles+Davis" },
+    ],
   },
   {
     t: "Diatonic circle of fifths",
@@ -1824,6 +1836,10 @@ const WIKI = [
     d: "Roots fall by fifths through the key, ending on vi. Tunes such as Autumn Leaves are commonly given as examples.",
     vl: "",
     ex: "Examples to verify: Autumn Leaves, Fly Me to the Moon.",
+    links: [
+      { t: "▶ Autumn Leaves – Cannonball Adderley", u: "https://www.youtube.com/results?search_query=Autumn+Leaves+Cannonball+Adderley+Miles+Davis" },
+      { t: "▶ Fly Me to the Moon – Tony Bennett/Bill Evans", u: "https://www.youtube.com/results?search_query=Fly+Me+to+the+Moon+Tony+Bennett+Bill+Evans" },
+    ],
   },
   {
     t: "I–VI–II–V turnaround",
@@ -1837,6 +1853,9 @@ const WIKI = [
     d: "The most common four-bar turnaround in jazz. VIm7 substitutes for the tonic (sharing two common tones with Imaj7), while IIm7–V7 cadences back to I. Almost every AABA standard ends each A section with this gesture.",
     vl: "Bass falls in thirds: 1–6–2–5. The inner voices move in contrary motion.",
     ex: "Fly Me to the Moon, Misty, Autumn Leaves, Take the A Train — thousands of standards.",
+    links: [
+      { t: "▶ Fly Me to the Moon – Frank Sinatra/Basie", u: "https://www.youtube.com/results?search_query=Fly+Me+to+the+Moon+Frank+Sinatra+Count+Basie" },
+    ],
   },
   {
     t: "Bebop turnaround",
@@ -1850,6 +1869,9 @@ const WIKI = [
     d: "A bebop intensification of the I–VI–II–V turnaround. VIm7 becomes VI7 (a secondary dominant pointing to IIm) and IIm7 becomes II7 (pointing to V). Every chord now has dominant function, creating relentless forward motion through tritone resolutions.",
     vl: "Three consecutive tritone intervals (3rd and 7th of each dominant) drive the resolution. Bass still falls in thirds.",
     ex: "Rhythm Changes, Anthropology (Charlie Parker), Dexterity, bebop heads generally.",
+    links: [
+      { t: "▶ Anthropology – Charlie Parker/Gillespie", u: "https://www.youtube.com/results?search_query=Anthropology+Charlie+Parker+Dizzy+Gillespie" },
+    ],
   },
   {
     t: "III–VI–II–V substitution",
@@ -1863,6 +1885,9 @@ const WIKI = [
     d: "IIIm7 replaces Imaj7 as the opening tonic since they share two common tones (the 3rd and 5th of I are the root and 5th of III). The resulting iii–vi–ii–V is smoother and more sophisticated than I–VI–II–V.",
     vl: "Bass descends through consecutive diatonic thirds, creating stepwise contrary motion in the upper voices.",
     ex: "Common bebop substitution. Used in the A section of All the Things You Are.",
+    links: [
+      { t: "▶ All the Things You Are – Bird/Diz", u: "https://www.youtube.com/results?search_query=All+the+Things+You+Are+Charlie+Parker+Dizzy+Gillespie" },
+    ],
   },
   {
     t: "Deceptive cadence",
@@ -1888,6 +1913,10 @@ const WIKI = [
     d: "A passing diminished seventh chord on the raised root (#I) fills the half-step gap between I and II, with the bass ascending chromatically: 1–#1–2. The diminished seventh is enharmonically equivalent to the diminished sevenths built on bVII, bII, IV, and VI.",
     vl: "Bass ascends by half step I → #I → II. Inner voices hold as much as possible, making the passing chord feel weightless.",
     ex: "Body and Soul, Stardust, Sophisticated Lady. Common in Tin Pan Alley and stride piano.",
+    links: [
+      { t: "▶ Body and Soul – Coleman Hawkins (1939)", u: "https://www.youtube.com/results?search_query=Body+and+Soul+Coleman+Hawkins+1939" },
+      { t: "▶ Stardust – Nat King Cole", u: "https://www.youtube.com/results?search_query=Stardust+Nat+King+Cole+jazz" },
+    ],
   },
   {
     t: "12-bar jazz blues",
@@ -1909,6 +1938,11 @@ const WIKI = [
     d: "The 12-bar jazz blues with quick change (IV7 in bar 2). All three chords are dominant sevenths — the mixture of major chord tones with blue notes (b3, b5, b7) is the defining sound. Bar 12 is the turnaround dominant sending the form back to bar 1.",
     vl: "",
     ex: "Now's the Time, Billie's Bounce, Straight No Chaser, Bag's Groove, Blues by Five.",
+    links: [
+      { t: "▶ Now's the Time – Charlie Parker", u: "https://www.youtube.com/results?search_query=Nows+the+Time+Charlie+Parker" },
+      { t: "▶ Billie's Bounce – Charlie Parker", u: "https://www.youtube.com/results?search_query=Billies+Bounce+Charlie+Parker" },
+      { t: "▶ Straight No Chaser – Thelonious Monk", u: "https://www.youtube.com/results?search_query=Straight+No+Chaser+Thelonious+Monk" },
+    ],
   },
   {
     t: "Bird blues (bebop blues)",
@@ -1938,6 +1972,10 @@ const WIKI = [
     d: "The bebop blues form associated with Charlie Parker (Blues for Alice, 1951). Bar 1 starts on Imaj7 (not I7), and the following bars cascade through secondary ii–Vs (bars 2–4), a brief visit to IV (bars 5–6), then a chain of chromatic ii–Vs (bars 7–8) before the standard turnaround. Every ii–V pair resolves a fifth down.",
     vl: "Bars 7–8 feature bIIIm7–bVI7, the tritone-substitute ii–V of I. Bass moves in half steps: 3→b3→b7→b6→2→5→1.",
     ex: "Blues for Alice (Charlie Parker, 1951), Freight Trane (John Coltrane), Joy Spring (Clifford Brown).",
+    links: [
+      { t: "▶ Blues for Alice – Charlie Parker", u: "https://www.youtube.com/results?search_query=Blues+for+Alice+Charlie+Parker+1951" },
+      { t: "▶ Joy Spring – Clifford Brown/Max Roach", u: "https://www.youtube.com/results?search_query=Joy+Spring+Clifford+Brown+Max+Roach" },
+    ],
   },
   {
     t: "Minor blues",
@@ -1959,6 +1997,10 @@ const WIKI = [
     d: "The 12-bar minor blues. Im7 and IVm7 replace the dominant-seventh tonic and subdominant of the major blues. V7b9 is the natural dominant of harmonic minor. The bVI7 in bar 10 is a backdoor dominant borrowed from the parallel major, adding a Mixolydian colour.",
     vl: "",
     ex: "Mr. P.C. (John Coltrane, 1959), Equinox (John Coltrane), Footprints (Wayne Shorter).",
+    links: [
+      { t: "▶ Mr. P.C. – John Coltrane", u: "https://www.youtube.com/results?search_query=Mr+PC+John+Coltrane+Giant+Steps+1959" },
+      { t: "▶ Equinox – John Coltrane", u: "https://www.youtube.com/results?search_query=Equinox+John+Coltrane" },
+    ],
   },
   {
     t: "Rhythm changes A section",
@@ -1984,6 +2026,10 @@ const WIKI = [
     d: "The 8-bar A section of George Gershwin's I Got Rhythm (1930), template for hundreds of bebop contrafacts. Bars 1–4 and 5–8 each cycle I–VI–II–V. Bars 9–12 briefly tonicize IV via the minor dominant pivot (Vm7–I7–IVmaj7), with a chromatic passing diminished (#IVdim7) on the way back.",
     vl: "The #IVdim7 is a chromatic passing chord between IVmaj7 and IIIm7, with the bass ascending chromatically: 4→#4→5.",
     ex: "I Got Rhythm (Gershwin, 1930), Anthropology, Oleo, Dexterity, Moose the Mooche, Salt Peanuts.",
+    links: [
+      { t: "▶ Anthropology – Charlie Parker", u: "https://www.youtube.com/results?search_query=Anthropology+Charlie+Parker+Dizzy+Gillespie" },
+      { t: "▶ Oleo – Sonny Rollins", u: "https://www.youtube.com/results?search_query=Oleo+Sonny+Rollins" },
+    ],
   },
   {
     t: "Rhythm changes bridge",
@@ -2001,6 +2047,9 @@ const WIKI = [
     d: "The 8-bar B section (bridge) of Rhythm Changes. Four secondary dominants descend by fifths: III7→VI, VI7→II, II7→V, V7→I. Each is held for two bars. This relentless circle-of-fifths cascade is one of the most practiced improvisational gauntlets in bebop.",
     vl: "Each chord's guide tones (3rd and 7th) become the 7th and 3rd of the next chord, offset by a half step each time.",
     ex: "I Got Rhythm bridge, Anthropology, Oleo, and all Rhythm Changes contrafacts.",
+    links: [
+      { t: "▶ Oleo – Miles Davis Quintet", u: "https://www.youtube.com/results?search_query=Oleo+Miles+Davis+Cookin" },
+    ],
   },
   {
     t: "So What modal vamp",
@@ -2014,6 +2063,11 @@ const WIKI = [
     d: "Miles Davis's modal approach from Kind of Blue (1959). D Dorian (all white keys from D) is the tonal center for 16 bars, then shifts up a half step to Eb Dorian for 8 bars before returning. There is no functional harmony — scales and colour replace chord function entirely.",
     vl: "Miles's arrangement used voicings stacked in fourths (the So What chord). The half-step shift up and back is the entire harmonic narrative of the head.",
     ex: "So What (Miles Davis, 1959), Impressions (John Coltrane, 1961).",
+    links: [
+      { t: "▶ So What – Miles Davis (Kind of Blue)", u: "https://www.youtube.com/results?search_query=So+What+Miles+Davis+Kind+of+Blue+1959" },
+      { t: "▶ Impressions – John Coltrane", u: "https://www.youtube.com/results?search_query=Impressions+John+Coltrane" },
+      { t: "Discogs: Kind of Blue", u: "https://www.discogs.com/search/?q=Kind+of+Blue+Miles+Davis&type=release" },
+    ],
   },
   {
     t: "Phrygian cadence",
@@ -2025,6 +2079,10 @@ const WIKI = [
     d: "The Phrygian or Andalusian cadence: bII7 resolves down by a half step to the minor tonic. The bII7 is built on the second degree of the Phrygian scale and is enharmonically equivalent to the tritone substitute of V7b9. The bass movement (b2→1) is the reverse of leading-tone motion.",
     vl: "Bass descends by half step. The 7th of bII7 is enharmonically the leading tone of Im. Voice leading is smooth despite the distant root.",
     ex: "Caravan (Juan Tizol/Duke Ellington), A Night in Tunisia (Dizzy Gillespie), Nardis (Miles Davis).",
+    links: [
+      { t: "▶ Caravan – Duke Ellington", u: "https://www.youtube.com/results?search_query=Caravan+Duke+Ellington+Juan+Tizol" },
+      { t: "▶ Nardis – Bill Evans", u: "https://www.youtube.com/results?search_query=Nardis+Bill+Evans" },
+    ],
   },
   {
     t: "A Night in Tunisia vamp",
@@ -2038,6 +2096,10 @@ const WIKI = [
     d: "The two-bar vamp that opens A Night in Tunisia (Dizzy Gillespie, 1942). bIImaj7 (Eb major in the key of D) alternates with the minor tonic without functional resolution. The major seventh on bII adds Lydian brightness to what would otherwise be a straight Phrygian shift.",
     vl: "Bass rocks between b2 and 1 by half step. The oscillation creates a characteristic North African modal atmosphere.",
     ex: "A Night in Tunisia (Dizzy Gillespie, 1942).",
+    links: [
+      { t: "▶ A Night in Tunisia – Dizzy Gillespie", u: "https://www.youtube.com/results?search_query=A+Night+in+Tunisia+Dizzy+Gillespie+1942" },
+      { t: "▶ A Night in Tunisia – Art Blakey Jazz Messengers", u: "https://www.youtube.com/results?search_query=A+Night+in+Tunisia+Art+Blakey+Jazz+Messengers" },
+    ],
   },
   {
     t: "Dorian IV vamp",
@@ -2051,6 +2113,10 @@ const WIKI = [
     d: "The defining harmonic sound of Dorian mode. The natural 6th of Dorian produces a major IV chord (IV7 instead of IVm7 as in natural minor). The Im7→IV7 oscillation is used throughout modal jazz, funk, and R&B as a stable two-chord vamp with an open, minor-but-not-dark quality.",
     vl: "",
     ex: "Impressions (Coltrane), Maiden Voyage (Herbie Hancock), many Wayne Shorter compositions and soul jazz.",
+    links: [
+      { t: "▶ Impressions – John Coltrane", u: "https://www.youtube.com/results?search_query=Impressions+John+Coltrane+1961" },
+      { t: "▶ Maiden Voyage – Herbie Hancock", u: "https://www.youtube.com/results?search_query=Maiden+Voyage+Herbie+Hancock+1965" },
+    ],
   },
   {
     t: "Suspended dominant vamp",
@@ -2064,6 +2130,10 @@ const WIKI = [
     d: "Herbie Hancock's Maiden Voyage (1965) uses four suspended dominant chords, each a minor third or major second apart, with no functional resolution between them. Sus4 chords avoid the definitive major or minor third, creating an ambiguous, floating quality associated with the post-bop era.",
     vl: "No traditional voice leading — each chord is a pure colour change. The sus4 avoids the tritone, so there is no dominant tension or directed resolution.",
     ex: "Maiden Voyage (Herbie Hancock, 1965), Footprints (Wayne Shorter).",
+    links: [
+      { t: "▶ Maiden Voyage – Herbie Hancock", u: "https://www.youtube.com/results?search_query=Maiden+Voyage+Herbie+Hancock+1965+full+album" },
+      { t: "Discogs: Maiden Voyage (album)", u: "https://www.discogs.com/search/?q=Maiden+Voyage+Herbie+Hancock&type=release" },
+    ],
   },
   {
     t: "Coltrane changes",
@@ -2085,6 +2155,10 @@ const WIKI = [
     d: "John Coltrane's cycle from Giant Steps (1960) divides the octave into three equal major thirds, cycling through three tonal centres (I, bVI, III). Each new tonic is approached by its own dominant seventh a fifth above. Despite rapid modulation through three keys, smooth guide-tone voice leading keeps the motion coherent.",
     vl: "Guide tones (3rd and 7th of each dominant) move by half step into the 3rd and root of the following tonic chord. No voice moves more than a whole step across the entire sequence.",
     ex: "Giant Steps (John Coltrane, 1960), Countdown, Satellite, 26-2.",
+    links: [
+      { t: "▶ Giant Steps – John Coltrane", u: "https://www.youtube.com/results?search_query=Giant+Steps+John+Coltrane+1960" },
+      { t: "Discogs: Giant Steps (album)", u: "https://www.discogs.com/search/?q=Giant+Steps+John+Coltrane&type=release" },
+    ],
   },
   {
     t: "Coltrane substitution",
@@ -2099,6 +2173,9 @@ const WIKI = [
     d: "A tritone-substitute ii–V is added before the resolution. bVIm7–bII7 is the ii–V a tritone away from the original IIm7–V7. The result approaches Imaj7 from both sides: V7 from above (a fifth away) and bII7 from below (a half step away). John Coltrane used this device in Countdown.",
     vl: "V7 and bII7 share the same guide tones (3rd↔7th swapped). The resolution to Imaj7 is approached chromatically from both angles simultaneously.",
     ex: "Countdown (John Coltrane), 26-2, standard reharmonisation technique in bebop and post-bop.",
+    links: [
+      { t: "▶ Countdown – John Coltrane (Giant Steps)", u: "https://www.youtube.com/results?search_query=Countdown+John+Coltrane+Giant+Steps+album" },
+    ],
   },
   {
     t: "Modal interchange chain",
@@ -2146,6 +2223,10 @@ const WIKI = [
     d: "Johnny Mercer/Joseph Kosma's Autumn Leaves (1945) opens with a perfect diatonic circle of fifths in the major key (bars 1–4), then pivots to the relative minor with its own ii–V–i (bars 5–7). Every root falls a fifth: II→V→I→IV→VII→III→VI.",
     vl: "Bass descends by perfect fifths throughout. Voice leading is entirely diatonic — a textbook demonstration of how the circle of fifths generates functional harmony.",
     ex: "Autumn Leaves (Mercer/Kosma, 1945). One of the most-taught tunes in jazz education for this reason.",
+    links: [
+      { t: "▶ Autumn Leaves – Miles Davis/Cannonball (1958)", u: "https://www.youtube.com/results?search_query=Autumn+Leaves+Miles+Davis+Cannonball+Adderley+Somethin+Else" },
+      { t: "▶ Autumn Leaves – Bill Evans (Village Vanguard)", u: "https://www.youtube.com/results?search_query=Autumn+Leaves+Bill+Evans+Village+Vanguard" },
+    ],
   },
   {
     t: "All the Things You Are (opening phrase)",
@@ -2164,6 +2245,10 @@ const WIKI = [
     d: "Jerome Kern's All the Things You Are (1939) opens with iii–vi–ii–V–I in the home key (Ab), immediately moves to IV, then pivots to the mediant key (C major from Ab) via its own ii–V. The tune continues modulating through further key areas, foreshadowing Coltrane's major-third cycle. Set the app key to Ab for authentic chord names.",
     vl: "The first ii–V–I is in Ab; the second (bars 6–9) moves to C major. The pivot #IVø7–VII7b9 is the ii–V of IIImaj7.",
     ex: "All the Things You Are (Jerome Kern/Oscar Hammerstein II, 1939).",
+    links: [
+      { t: "▶ All the Things You Are – Charlie Parker", u: "https://www.youtube.com/results?search_query=All+the+Things+You+Are+Charlie+Parker" },
+      { t: "▶ All the Things You Are – Clifford Brown", u: "https://www.youtube.com/results?search_query=All+the+Things+You+Are+Clifford+Brown" },
+    ],
   },
   {
     t: "Stella by Starlight (opening)",
@@ -2180,6 +2265,10 @@ const WIKI = [
     d: "Victor Young's Stella by Starlight (1944) opens on a half-diminished chord with no prior tonic context — maximum harmonic ambiguity at the outset. The progression moves through secondary ii–V type resolutions before landing on IVmaj7 and resolving to I. The opening viiø7 without its dominant V7 leaves the ear searching for home.",
     vl: "Opening on a half-diminished chord is a signature Victor Young gesture. VIIø7 functions as a leading chord without the supporting dominant.",
     ex: "Stella by Starlight (Victor Young, 1944). One of the most harmonically sophisticated standards.",
+    links: [
+      { t: "▶ Stella by Starlight – Miles Davis", u: "https://www.youtube.com/results?search_query=Stella+by+Starlight+Miles+Davis" },
+      { t: "▶ Stella by Starlight – Bill Evans", u: "https://www.youtube.com/results?search_query=Stella+by+Starlight+Bill+Evans" },
+    ],
   },
   {
     t: "Descending ii–V chain",
@@ -2211,6 +2300,11 @@ const WIKI = [
     d: "A bossa nova refinement of the I–VI–II–V–I cadence. The V7 is replaced by its tritone substitute (bII7), which approaches the tonic from a half step below. Brazilian composers favoured this chromatic bass approach. The smooth half-step resolution (b2→1 in the bass) is a hallmark of Jobim's harmonic language.",
     vl: "The tritone substitute (bII7) moves the bass by half step down to I. The 3rd and 7th of bII7 are the same pitch classes as the 7th and 3rd of V7.",
     ex: "Corcovado, Wave, How Insensitive (Antônio Carlos Jobim). The tritone-sub dominant is a hallmark of Brazilian jazz harmony.",
+    links: [
+      { t: "▶ Corcovado – João Gilberto/Jobim", u: "https://www.youtube.com/results?search_query=Corcovado+Jobim+Joao+Gilberto" },
+      { t: "▶ Wave – Antonio Carlos Jobim", u: "https://www.youtube.com/results?search_query=Wave+Antonio+Carlos+Jobim" },
+      { t: "▶ How Insensitive – Stan Getz/Jobim", u: "https://www.youtube.com/results?search_query=How+Insensitive+Stan+Getz+Jobim" },
+    ],
   },
   {
     t: "Chromatic planing",
@@ -2224,6 +2318,10 @@ const WIKI = [
     d: "Planing moves a single chord type (here major seventh) in parallel, maintaining chord quality while shifting the root chromatically or by constant intervals. There is no functional relationship between the chords — the colour is constant, only the pitch level changes. Associated with impressionist jazz, Herbie Hancock, and McCoy Tyner.",
     vl: "All voices move in strict parallel motion. No traditional voice leading — the interval structure is preserved exactly.",
     ex: "Lush Life (Billy Strayhorn), Infant Eyes (Wayne Shorter), post-bop and ECM-era jazz.",
+    links: [
+      { t: "▶ Lush Life – John Coltrane/Billy Strayhorn", u: "https://www.youtube.com/results?search_query=Lush+Life+John+Coltrane+Billy+Strayhorn" },
+      { t: "▶ Infant Eyes – Wayne Shorter", u: "https://www.youtube.com/results?search_query=Infant+Eyes+Wayne+Shorter+Speak+No+Evil" },
+    ],
   },
   {
     t: "Minor ii–V–i with line cliché",
@@ -2239,6 +2337,10 @@ const WIKI = [
     d: "The standard minor ii–V–i resolved directly into the minor line cliché. After the half-diminished/dominant cadence, one inner voice descends chromatically from the root: 1→maj7→b7→6. The four-chord cliché section is harmonically static — only one voice moves.",
     vl: "Upper voice descends by half step across four chords; all other voices hold. The root stays in the bass throughout the cliché.",
     ex: "My Funny Valentine (opening), Softly as in a Morning Sunrise, most minor-key ballads.",
+    links: [
+      { t: "▶ My Funny Valentine – Chet Baker Quartet", u: "https://www.youtube.com/results?search_query=My+Funny+Valentine+Chet+Baker+Quartet" },
+      { t: "▶ Softly as in a Morning Sunrise – Coltrane", u: "https://www.youtube.com/results?search_query=Softly+as+in+a+Morning+Sunrise+John+Coltrane" },
+    ],
   },
   {
     t: "Wayne Shorter non-functional harmony",
@@ -2252,6 +2354,10 @@ const WIKI = [
     d: "Wayne Shorter favoured non-functional major seventh chords moving by minor third or whole step, avoiding traditional dominant resolutions entirely. These progressions drift through harmonic space without anchoring to a tonic, creating the floating, ambiguous quality of Shorter's writing for the Miles Davis Quintet and his own Blue Note albums.",
     vl: "No traditional voice leading — these chords are related by colour and register rather than function. Inner voices often sustain across chord changes.",
     ex: "Infant Eyes, Nefertiti, E.S.P. (Wayne Shorter compositions, 1964–67).",
+    links: [
+      { t: "▶ Infant Eyes – Wayne Shorter (Speak No Evil)", u: "https://www.youtube.com/results?search_query=Infant+Eyes+Wayne+Shorter+Speak+No+Evil+1964" },
+      { t: "▶ Nefertiti – Miles Davis Quintet", u: "https://www.youtube.com/results?search_query=Nefertiti+Miles+Davis+Quintet+Wayne+Shorter" },
+    ],
   },
   {
     t: "Augmented sixth approach",
@@ -2265,6 +2371,10 @@ const WIKI = [
     d: "A passing diminished seventh chord on #IV intensifies the approach to V7. This chord (in Classical harmony called the German augmented sixth) has an augmented sixth interval that expands outward to the octave on V. In jazz, it appears as a chromatic passing chord between the ii and V, adding momentum to the cadence.",
     vl: "Bass ascends chromatically: 2→#4→5→1. The diminished seventh on #IV resolves outward: the note below V's root (from below) and above (from the leading tone) converge on the dominant.",
     ex: "Body and Soul, Stardust, Sophisticated Lady. Stride and swing-era pianists used this frequently.",
+    links: [
+      { t: "▶ Body and Soul – Coleman Hawkins (1939)", u: "https://www.youtube.com/results?search_query=Body+and+Soul+Coleman+Hawkins+1939" },
+      { t: "▶ Sophisticated Lady – Duke Ellington", u: "https://www.youtube.com/results?search_query=Sophisticated+Lady+Duke+Ellington" },
+    ],
   },
   {
     t: "Misty opening phrase",
@@ -2284,6 +2394,10 @@ const WIKI = [
     d: "Erroll Garner's Misty (1954) opens with I briefly tonicizing IV (Vm7–I7–IVmaj7), then uses the backdoor progression IVm7–bVII7 (borrowed from the parallel minor) to return to the tonic, closing with the standard I–VI–II–V turnaround.",
     vl: "The Vm7–I7–IVmaj7 motion is a brief IV-area tonicization: Vm7 is ii of IV, I7 is V of IV. IVm7–bVII7–Imaj7 is the backdoor resolution.",
     ex: "Misty (Erroll Garner, 1954). One of the most beloved jazz ballads.",
+    links: [
+      { t: "▶ Misty – Erroll Garner", u: "https://www.youtube.com/results?search_query=Misty+Erroll+Garner+1954" },
+      { t: "▶ Misty – Sarah Vaughan", u: "https://www.youtube.com/results?search_query=Misty+Sarah+Vaughan" },
+    ],
   },
   {
     t: "Early jazz turnaround (I–III7–VI7–II7–V7)",
@@ -2298,6 +2412,137 @@ const WIKI = [
     d: "An extended five-chord turnaround popular in swing and early bebop. Each chord is a secondary dominant pointing to the next: III7→VI, VI7→II, II7→V, V7→I. This five-chord chain was a staple of arrangers like Count Basie and Benny Goodman, and became the template for Rhythm Changes.",
     vl: "Bass falls in thirds: 1–3–6–2–5–(1). The inner voice tritones interlock in a smooth chain of resolutions.",
     ex: "Sweet Georgia Brown, Indiana, and many Tin Pan Alley and swing-era standards.",
+    links: [
+      { t: "▶ Sweet Georgia Brown – jazz classic", u: "https://www.youtube.com/results?search_query=Sweet+Georgia+Brown+jazz+classic" },
+    ],
+  },
+  {
+    t: "Satin Doll A section",
+    rn: "IIm7 – V7 – IIIm7 – VI7 – VIm7 – II7 – bVIm7 – bII7 – Imaj7",
+    s: [
+      ["II", "m7", 2, "IIm7", "ii of I"],
+      ["V", "7", 2, "V7", "V of I"],
+      ["III", "m7", 2, "IIIm7", "ii of II (up a whole step)"],
+      ["VI", "7", 2, "VI7", "V of II"],
+      ["VI", "m7", 2, "VIm7", "ii of V"],
+      ["II", "7", 2, "II7", "V of V (secondary dominant)"],
+      ["bVI", "m7", 2, "bVIm7", "Tritone-sub ii"],
+      ["bII", "7", 2, "bII7", "Tritone substitute of V7"],
+      ["I", "maj7", 4, "Imaj7", "Tonic"],
+    ],
+    d: "Billy Strayhorn/Duke Ellington's Satin Doll (1953) features ii–V pairs moving up by a whole step: IIm7–V7 → IIIm7–VI7, then another secondary ii–V (VIm7–II7), and finally a tritone-substitute ii–V (bVIm7–bII7) closes the progression. The whole-step ii–V chain gives the A section its relaxed, swinging character.",
+    vl: "Moving the ii–V up a whole step transposes the guide tones two semitones higher. The bVI–bII pair approaches Imaj7 by half step from below — a smooth bass motion into the tonic.",
+    ex: "Satin Doll (Duke Ellington/Billy Strayhorn, 1953).",
+    links: [
+      { t: "▶ Satin Doll – Duke Ellington", u: "https://www.youtube.com/results?search_query=Satin+Doll+Duke+Ellington+original" },
+      { t: "▶ Satin Doll – Oscar Peterson Trio", u: "https://www.youtube.com/results?search_query=Satin+Doll+Oscar+Peterson+Trio" },
+    ],
+  },
+  {
+    t: "Take the A Train A section",
+    rn: "Imaj7 – II7#11 – IIm7 – V7 – Imaj7",
+    s: [
+      ["I", "maj7", 2, "Imaj7", "Tonic"],
+      ["II", "7#11", 2, "II7#11", "Lydian dominant"],
+      ["II", "m7", 2, "IIm7", "Subdominant"],
+      ["V", "7", 2, "V7", "Dominant"],
+      ["I", "maj7", 4, "Imaj7", "Tonic"],
+    ],
+    d: "Billy Strayhorn's Take the A Train (1941), theme of the Duke Ellington Orchestra, is defined by the II7#11 — a dominant seventh with a raised eleventh on the second scale degree. The #11 (tritone above the root) creates a whole-tone flavor and sets the tune's signature sound. The chord functions as both a secondary dominant (V7/V) and a tritone substitute of bVI7, before yielding to the standard IIm7–V7–I cadence.",
+    vl: "The resolution II7#11 → IIm7 lowers the third by a half step — the most prominent voice in the opening melody. II7#11 and bVI7 share the same tritone (guide tones swap).",
+    ex: "Take the A Train (Billy Strayhorn, 1941). Named after the C/D express subway to Harlem.",
+    links: [
+      { t: "▶ Take the A Train – Duke Ellington", u: "https://www.youtube.com/results?search_query=Take+the+A+Train+Duke+Ellington+1941" },
+      { t: "▶ Take the A Train – Ella Fitzgerald", u: "https://www.youtube.com/results?search_query=Take+the+A+Train+Ella+Fitzgerald" },
+    ],
+  },
+  {
+    t: "Lady Bird (Tadd Dameron)",
+    rn: "Imaj7 – IVmaj7 – IVm7 – bVII7 – bVImaj7 – bII7 – IIm7 – V7",
+    s: [
+      ["I", "maj7", 4, "Imaj7", "Tonic (bars 1–2)"],
+      ["I", "maj7", 4, "Imaj7", "Tonic"],
+      ["IV", "maj7", 4, "IVmaj7", "Subdominant (bars 3–4)"],
+      ["IV", "maj7", 4, "IVmaj7", "Subdominant"],
+      ["IV", "m7", 2, "IVm7", "Borrowed subdominant"],
+      ["bVII", "7", 2, "bVII7", "Backdoor dominant"],
+      ["bVI", "maj7", 4, "bVImaj7", "Chromatic third (bar 6)"],
+      ["bVI", "maj7", 2, "bVImaj7", "Chromatic third (bar 7)"],
+      ["bII", "7", 2, "bII7", "Tritone sub of V7"],
+      ["II", "m7", 2, "IIm7", "Subdominant"],
+      ["V", "7", 2, "V7", "Dominant"],
+    ],
+    d: "Tadd Dameron's Lady Bird (1947) is a 16-bar form. After two bars of I and two bars of IV, the minor subdominant and backdoor dominant arrive from the parallel minor (IVm7–bVII7), touching down on bVImaj7 — a chord a major third below I, sharing two notes with Imaj7. The bVImaj7→bII7 gesture is the original 'Lady Bird turnaround'; it resolves through IIm7–V7 back to Imaj7.",
+    vl: "Bass: 1→4→4→bVII→bVI→bVI→bII→2→5→1. The chromatic bVI→bII bass step is the signature movement. bVImaj7 and Imaj7 share two common tones (the major third and fifth of bVI become the fifth and major seventh of I).",
+    ex: "Lady Bird (Tadd Dameron, 1947). Set app key to C (or Bb, the common performance key) to play the full 16-bar A section.",
+    links: [
+      { t: "▶ Lady Bird – Tadd Dameron", u: "https://www.youtube.com/results?search_query=Lady+Bird+Tadd+Dameron+1947" },
+      { t: "▶ Lady Bird – John Coltrane & Tadd Dameron", u: "https://www.youtube.com/results?search_query=Lady+Bird+John+Coltrane+Tadd+Dameron" },
+    ],
+  },
+  {
+    t: "My Favorite Things modal vamp",
+    rn: "Im7 (static) – Imaj7 (static)",
+    s: [
+      ["I", "m7", 4, "Im7", "Minor modal center (A section)"],
+      ["I", "m7", 4, "Im7", "Minor modal center"],
+      ["I", "m7", 4, "Im7", "Minor modal center"],
+      ["I", "m7", 4, "Im7", "Minor modal center"],
+      ["I", "maj7", 4, "Imaj7", "Major modal center (B section)"],
+      ["I", "maj7", 4, "Imaj7", "Major modal center"],
+      ["I", "maj7", 4, "Imaj7", "Major modal center"],
+      ["I", "maj7", 4, "Imaj7", "Major modal center"],
+    ],
+    d: "John Coltrane's 1960 recording of Richard Rodgers's waltz transforms it into a modal improvisation. Each section is a static vamp: the A section centres on the minor tonic (E Dorian, the original minor waltz) and the B section shifts to the major tonic (E major/Lydian). Coltrane improvised over these sustained modal areas for extended periods, using pentatonic scales and quartal voicings rather than functional harmony.",
+    vl: "No harmonic motion — these are colour states rather than functional chords. The minor-to-major shift (Im7→Imaj7) on the same root is the entire harmonic narrative. McCoy Tyner's piano voicings stack perfect fourths from the root.",
+    ex: "My Favorite Things (John Coltrane, 1960). One of Coltrane's most famous recordings, transforming the Sound of Music showstopper into post-bop modalism.",
+    links: [
+      { t: "▶ My Favorite Things – John Coltrane", u: "https://www.youtube.com/results?search_query=My+Favorite+Things+John+Coltrane+1960" },
+      { t: "Discogs: My Favorite Things (album)", u: "https://www.discogs.com/search/?q=My+Favorite+Things+John+Coltrane&type=release" },
+    ],
+  },
+  {
+    t: "Constant structure (parallel fourths)",
+    rn: "Im7 – IVm7 – bVIIm7 – bIIIm7",
+    s: [
+      ["I", "m7", 2, "Im7", "Minor tonic"],
+      ["IV", "m7", 2, "IVm7", "Up a perfect fourth"],
+      ["bVII", "m7", 2, "bVIIm7", "Up a perfect fourth"],
+      ["bIII", "m7", 2, "bIIIm7", "Up a perfect fourth"],
+    ],
+    d: "McCoy Tyner's signature technique: a single chord quality moves in strict parallel motion through a cycle of perfect fourths, with no functional resolution. The same harmonic shape is preserved exactly — only the pitch level changes. Combined with quartal voicings (chords built in stacked fourths) and pentatonic improvisation, this creates the dense, polytonal sound of post-Coltrane jazz.",
+    vl: "No traditional voice leading — strict parallel motion. The ear perceives harmonic motion as colour change rather than functional progression. Use quartal voicings (stack of three or four perfect fourths from the root) for authentic McCoy Tyner sound.",
+    ex: "McCoy Tyner's work with the John Coltrane Quartet (1960–65), particularly A Love Supreme and Crescent. Also characteristic of Chick Corea and other post-bop pianists.",
+    links: [
+      { t: "▶ A Love Supreme – John Coltrane", u: "https://www.youtube.com/results?search_query=A+Love+Supreme+John+Coltrane+full+album" },
+      { t: "▶ McCoy Tyner – solo piano", u: "https://www.youtube.com/results?search_query=McCoy+Tyner+solo+piano+jazz" },
+      { t: "Discogs: A Love Supreme", u: "https://www.discogs.com/search/?q=A+Love+Supreme+John+Coltrane&type=release" },
+    ],
+  },
+  {
+    t: "Footprints (minor blues in 6/4)",
+    rn: "Im7 – IVm7 – Im7 – bVI7 – V7#5 – Im7 – V7#5",
+    s: [
+      ["I", "m7", 3, "Im7", "Minor tonic (bars 1–4)"],
+      ["I", "m7", 3, "Im7", "Minor tonic"],
+      ["I", "m7", 3, "Im7", "Minor tonic"],
+      ["I", "m7", 3, "Im7", "Minor tonic"],
+      ["IV", "m7", 3, "IVm7", "Subdominant (bars 5–6)"],
+      ["IV", "m7", 3, "IVm7", "Subdominant"],
+      ["I", "m7", 3, "Im7", "Minor tonic (bars 7–8)"],
+      ["I", "m7", 3, "Im7", "Minor tonic"],
+      ["bVI", "7", 3, "bVI7", "Backdoor dominant (bar 9)"],
+      ["V", "7#5", 3, "V7#5", "Augmented dominant (bar 10)"],
+      ["I", "m7", 3, "Im7", "Minor tonic (bar 11)"],
+      ["V", "7#5", 3, "V7#5", "Turnaround (bar 12)"],
+    ],
+    d: "Wayne Shorter's Footprints (1966) is a 12-bar minor blues in 6/4 time. The 3-beat chord durations here simulate one 6/4 bar each. The extended tonic (four bars of Im7) gives the tune its hypnotic quality. The augmented dominant V7#5 in bars 10 and 12 adds colorful tension — the raised fifth (augmented fifth) creates a whole-tone sound before the minor tonic resolution.",
+    vl: "V7#5 (the augmented dominant) has an augmented fifth — enharmonically the minor sixth — creating symmetrical whole-tone tension. The bVI7 in bar 9 is the same backdoor dominant as in minor blues.",
+    ex: "Footprints (Wayne Shorter, on Miles Davis Quintet's Miles Smiles, 1966). One of Shorter's most covered compositions.",
+    links: [
+      { t: "▶ Footprints – Miles Davis Quintet", u: "https://www.youtube.com/results?search_query=Footprints+Miles+Davis+Quintet+Miles+Smiles+1966" },
+      { t: "▶ Footprints – Wayne Shorter Quartet", u: "https://www.youtube.com/results?search_query=Footprints+Wayne+Shorter" },
+    ],
   },
 ];
 function wiki() {
@@ -2312,7 +2557,7 @@ function wiki() {
         return `<tr><td>${x[3]}</td><td><b>${disp(sym)}</b></td><td>${c.T.map((t) => tn(c, t)).join(" ")}</td><td>${x[4]}</td><td>${th ? tn(c, th) : ""} / ${sv ? tn(c, sv) : ""}</td><td>${SC[c.T.map(lab).join(" ")] || ""}</td><td>${x[2]}</td></tr>`;
       })
       .join("");
-    return `<details class="wi" id="wi-${i}"><summary class="wi-sum"><div class="wi-hd"><h3>${w.t}</h3><div class="wi-acts"><button class="p" data-w="${i}">▶ Play</button><button data-wa="${i}">Add to progression</button></div></div></summary><p class="m"><span class="bd">Draft</span> ${w.rn} · ${w.s.reduce((a, x) => a + x[2], 0)} beats</p><p>${w.d}</p><details open><summary>Chords, notes and scales in ${k}</summary><div class="tw"><table><thead><tr><th>Numeral</th><th>Chord</th><th>Notes</th><th>Function</th><th>Guide tones (3rd / 7th)</th><th>Scale choices</th><th>Beats</th></tr></thead><tbody>${rows}</tbody></table></div>${w.vl ? `<p>${w.vl}</p>` : ""}</details><p class="m">${w.ex}</p></details>`;
+    return `<details class="wi" id="wi-${i}"><summary class="wi-sum"><div class="wi-hd"><h3>${w.t}</h3><div class="wi-acts"><button class="p" data-w="${i}">▶ Play</button><button data-wa="${i}">Add to progression</button></div></div></summary><p class="m"><span class="bd">Draft</span> ${w.rn} · ${w.s.reduce((a, x) => a + x[2], 0)} beats</p><p>${w.d}</p><details open><summary>Chords, notes and scales in ${k}</summary><div class="tw"><table><thead><tr><th>Numeral</th><th>Chord</th><th>Notes</th><th>Function</th><th>Guide tones (3rd / 7th)</th><th>Scale choices</th><th>Beats</th></tr></thead><tbody>${rows}</tbody></table></div>${w.vl ? `<p>${w.vl}</p>` : ""}</details><p class="m">${w.ex}</p>${w.links?.length ? `<div class="wi-links">${w.links.map(l => `<a href="${l.u}" target="_blank" rel="noopener noreferrer">${l.t}</a>`).join("")}</div>` : ""}</details>`;
   }).join("");
 }
 

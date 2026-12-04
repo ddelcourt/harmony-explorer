@@ -25,6 +25,11 @@ let spessaSoundFontLoaded = false;
 let spessaTimers = [];
 let spessaLoadedSoundFontName = "";
 
+let Tone = null;
+let toneReverb = null;
+let spatPan = null, spatGain = null, spatInChain = false;
+const spatState = { on: false, spread: 0, apOn: false, apRate: 0.5, apDepth: 0, az: 0, dist: 1 };
+
 function srcMode() {
   return $("#src")?.value || SOURCE.BUILTIN;
 }
@@ -46,10 +51,12 @@ function clearSpessaTimers() {
 function spessaAllNotesOff() {
   if (!spessaSynth) return;
   try {
-    if (typeof spessaSynth.allNotesOff === "function") {
-      spessaSynth.allNotesOff(0);
-    } else if (typeof spessaSynth.controllerChange === "function") {
-      spessaSynth.controllerChange(0, 123, 0);
+    for (let ch = 0; ch < 8; ch++) {
+      if (typeof spessaSynth.allNotesOff === "function") {
+        spessaSynth.allNotesOff(ch);
+      } else if (typeof spessaSynth.controllerChange === "function") {
+        spessaSynth.controllerChange(ch, 123, 0);
+      }
     }
   } catch (e) {}
 }
@@ -114,7 +121,10 @@ async function spessaLoadSoundFontFromUrl(url, name) {
 function spessaApplyProgram() {
   if (!spessaSynth || !spessaSoundFontLoaded) return;
   if (typeof spessaSynth.programChange === "function") {
-    spessaSynth.programChange(0, currentProgram());
+    // Apply to all 8 channels used for per-note spread routing
+    for (let ch = 0; ch < 8; ch++) {
+      try { spessaSynth.programChange(ch, currentProgram()); } catch (e) {}
+    }
   }
 }
 
@@ -127,15 +137,17 @@ function spessaTone(m, t, d, v) {
   const _nvlo = +($("#nvlo")?.value ?? 0.85);
   const _nvhi = +($("#nvhi")?.value ?? 1.15);
   const vel = Math.max(1, Math.min(127, Math.round(v * 127 * _nvf * (_nvlo + Math.random() * (_nvhi - _nvlo)))));
+  // Route note to one of 8 channels (avoids drum ch 9) for per-note pan spread
+  const ch = spatState.spread > 0 ? m % 8 : 0;
+  if (spatState.spread > 0) {
+    const panVal = Math.max(0, Math.min(127, Math.round(((m - 60) / 36) * spatState.spread * 63 + 64)));
+    try { spessaSynth.controllerChange(ch, 10, panVal); } catch (e) {}
+  }
   const onId = setTimeout(() => {
-    try {
-      spessaSynth.noteOn(0, m, vel);
-    } catch (e) {}
+    try { spessaSynth.noteOn(ch, m, vel); } catch (e) {}
   }, startMs);
   const offId = setTimeout(() => {
-    try {
-      spessaSynth.noteOff(0, m);
-    } catch (e) {}
+    try { spessaSynth.noteOff(ch, m); } catch (e) {}
   }, startMs + durMs);
   spessaTimers.push(onId, offId);
 }
@@ -225,13 +237,29 @@ function mkBus() {
   cw.connect(sum);
   cp.threshold.value = -14;
   cp.ratio.value = 4;
+  spatPan = ctx.createStereoPanner();
+  spatPan.pan.value = 0;
+  spatGain = ctx.createGain();
+  spatGain.gain.value = 1;
+  spatGain.connect(spatPan); // spatGain → spatPan; both bypassed by default
+  // Native auto-pan: StereoPanner + OscillatorNode LFO; pan=0 = perfect stereo passthrough
+  const apPan = ctx.createStereoPanner();
+  apPan.pan.value = 0;
+  const apLFOGain = ctx.createGain();
+  apLFOGain.gain.value = 0; // depth=0 by default → no panning
+  const apLFO = ctx.createOscillator();
+  apLFO.frequency.value = 0.5;
+  apLFO.connect(apLFOGain);
+  apLFOGain.connect(apPan.pan);
+  apLFO.start();
   sum.connect(cp);
-  cp.connect(vol);
+  cp.connect(apPan);
+  apPan.connect(vol);
   vol.connect(ctx.destination);
   const an = ctx.createAnalyser();
   an.fftSize = 4096;
   vol.connect(an);
-  bus = { inp, vol, rw, dw, fb, dl, cw, cv, ch, an, cp };
+  bus = { inp, vol, rw, dw, fb, dl, cw, cv, ch, an, cp, sum, spatGain, spatPan, apPan, apLFOGain, apLFO };
   applyFx();
   meter();
 }
@@ -266,6 +294,60 @@ function applyFx() {
     c.o.frequency.value = v("fa") * (1 + i * 0.13);
     s(c.dp.gain, v("fe") / 1000);
   });
+}
+function setReverbSize(s) {
+  if (toneReverb) toneReverb.decay = s;
+  else if (bus) bus.cv.buffer = mkIR(s);
+}
+async function loadTone() {
+  if (Tone) return;
+  try {
+    Tone = await import("https://cdn.jsdelivr.net/npm/tone@14.7.58/+esm");
+    Tone.setContext(ctx);
+    const size = +$("#fz")?.value || 2;
+    toneReverb = new Tone.Reverb({ decay: size, wet: 1 });
+    await toneReverb.ready;
+    bus.inp.disconnect(bus.cv);
+    Tone.connect(bus.inp, toneReverb);
+    Tone.connect(toneReverb, bus.rw);
+  } catch (e) {
+    console.warn("Tone.js unavailable:", e);
+    Tone = null;
+  }
+}
+function applySpatial() {
+  if (!spatPan || !bus) return;
+  if (spatState.on && !spatInChain) {
+    try { bus.sum.disconnect(bus.cp); } catch (_) {}
+    bus.sum.connect(spatGain);
+    spatPan.connect(bus.cp);
+    spatInChain = true;
+  } else if (!spatState.on && spatInChain) {
+    try { bus.sum.disconnect(spatGain); } catch (_) {}
+    try { spatPan.disconnect(bus.cp); } catch (_) {}
+    bus.sum.connect(bus.cp);
+    spatInChain = false;
+  }
+  if (spatState.on) {
+    // azimuth → stereo pan; distance → gain rolloff
+    const pan = Math.max(-1, Math.min(1, Math.sin(spatState.az * Math.PI / 180)));
+    spatPan.pan.setTargetAtTime(pan, ctx.currentTime, 0.02);
+    const distGain = Math.min(1, 1 / Math.max(0.5, spatState.dist));
+    spatGain.gain.setTargetAtTime(distGain, ctx.currentTime, 0.02);
+  }
+  // Reset SpessaSynth channel pans when spread is off
+  if (!spatState.spread && spessaSynth && spessaSoundFontLoaded) {
+    for (let ch = 0; ch < 8; ch++) {
+      try { spessaSynth.controllerChange(ch, 10, 64); } catch (e) {}
+    }
+  }
+  if (bus.apLFO) {
+    bus.apLFO.frequency.value = spatState.apRate;
+    bus.apLFOGain.gain.setTargetAtTime(
+      spatState.apOn ? spatState.apDepth : 0,
+      ctx.currentTime, 0.02
+    );
+  }
 }
 function AC() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -633,7 +715,14 @@ function tone(m, t, d, v) {
   lp.type = "lowpass";
   lp.frequency.value = Math.min(9000, f * I.lp);
   g.connect(lp);
-  lp.connect(mg);
+  if (spatState.spread > 0) {
+    const sp = ctx.createStereoPanner();
+    sp.pan.value = Math.max(-0.9, Math.min(0.9, ((m - 60) / 36) * spatState.spread));
+    lp.connect(sp);
+    sp.connect(mg);
+  } else {
+    lp.connect(mg);
+  }
   const tau = E.d / 3,
     gate = Math.max(d, E.a + 0.01),
     tg = t + gate,
