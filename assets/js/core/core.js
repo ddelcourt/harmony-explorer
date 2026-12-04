@@ -1019,11 +1019,13 @@ function gstate() {
       hi: +($("#nvhi")?.value ?? 1.15),
     },
     ui: {
-      re: $("#re").checked, fr: +$("#fr").value, fz: +$("#fz").value,
-      de: $("#de").checked, fd: +$("#fd").value, ff: +$("#ff").value, ft: $("#ft").value,
-      ce: $("#ce").checked, fc: +$("#fc").value, fa: +$("#fa").value, fe: +$("#fe").value,
-      kon: $("#kon").checked, kth: +$("#kth").value, kkn: +$("#kkn").value,
+      re: $("#re").getAttribute("aria-pressed") === "true", fr: +$("#fr").value, fz: +$("#fz").value,
+      de: $("#de").getAttribute("aria-pressed") === "true", fd: +$("#fd").value, ff: +$("#ff").value, ft: $("#ft").value,
+      ce: $("#ce").getAttribute("aria-pressed") === "true", fc: +$("#fc").value, fa: +$("#fa").value, fe: +$("#fe").value,
+      kon: $("#kon").getAttribute("aria-pressed") === "true", kth: +$("#kth").value, kkn: +$("#kkn").value,
       krt: +$("#krt").value, kat: +$("#kat").value, krl: +$("#krl").value,
+      eqOn: $("#eq-on").getAttribute("aria-pressed") === "true",
+      eq: [0,1,2,3,4,5,6,7].map((i) => +$("#eq"+i).value),
       fv: +$("#fv").value,
       src: $("#src").value, in: +$("#in").value, vt: $("#vt").value,
       ea: +$("#ea").value, ed: +$("#ed").value, es: +$("#es").value, ey: +$("#ey").value,
@@ -1075,12 +1077,15 @@ function gapply(s) {
   if (s.ui) {
     const u = s.ui;
     const sv = (id, v) => { if (v !== undefined) { const e = document.getElementById(id); if (e) e.value = v; } };
-    const sc = (id, v) => { if (v !== undefined) { const e = document.getElementById(id); if (e) e.checked = !!v; } };
+    const sc = (id, v) => { if (v === undefined) return; const e = document.getElementById(id); if (!e) return; if (e.tagName === "BUTTON") e.setAttribute("aria-pressed", String(!!v)); else e.checked = !!v; };
     sc("re", u.re); sv("fr", u.fr); sv("fz", u.fz);
     sc("de", u.de); sv("fd", u.fd); sv("ff", u.ff); sv("ft", u.ft);
     sc("ce", u.ce); sv("fc", u.fc); sv("fa", u.fa); sv("fe", u.fe);
     sc("kon", u.kon); sv("kth", u.kth); sv("kkn", u.kkn);
-    sv("krt", u.krt); sv("kat", u.kat); sv("krl", u.krl); sv("fv", u.fv);
+    sv("krt", u.krt); sv("kat", u.kat); sv("krl", u.krl);
+    sc("eq-on", u.eqOn !== undefined ? u.eqOn : true);
+    if (Array.isArray(u.eq)) u.eq.forEach((v, i) => sv("eq" + i, v));
+    sv("fv", u.fv);
     sv("src", u.src); sv("in", u.in); sv("vt", u.vt);
     sv("ea", u.ea); sv("ed", u.ed); sv("es", u.es); sv("ey", u.ey);
     sv("bpm", u.bpm); sc("rl", u.rl);

@@ -342,22 +342,27 @@ $("#gtl").textContent = TL[1];
   "krl",
   "kon",
   "bpm",
-].forEach((i) =>
-  $("#" + i).addEventListener(i == "fz" ? "change" : "input", () => {
-    if (i == "fz") setReverbSize(+$("#fz").value);
+  "eq-on",
+  "eq0","eq1","eq2","eq3","eq4","eq5","eq6","eq7",
+].forEach((i) => {
+  const el = $("#" + i);
+  const isBtn = el.tagName === "BUTTON";
+  el.addEventListener(i === "fz" ? "change" : isBtn ? "click" : "input", () => {
+    if (isBtn) el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"));
+    if (i === "fz") setReverbSize(+$("#fz").value);
     applyFx();
     cmpUI();
     gsave();
-  }),
-);
+  });
+});
 cmpUI();
 function syncSpatial() {
-  const on = $("#sp-on").checked;
+  const on = $("#sp-on").getAttribute("aria-pressed") === "true";
   spatState.on = on;
   spatState.az = on ? +$("#sp-az").value : 0;
   spatState.dist = on ? +$("#sp-dist").value : 1;
   spatState.spread = on ? +$("#sp-spd").value : 0;
-  spatState.apOn = $("#sp-ap").checked;
+  spatState.apOn = $("#sp-ap").getAttribute("aria-pressed") === "true";
   spatState.apRate = +$("#sp-arate").value;
   spatState.apDepth = +$("#sp-adep").value;
   if (on && !Tone) {
@@ -371,9 +376,13 @@ function syncSpatial() {
 ["sp-az", "sp-dist", "sp-spd", "sp-arate", "sp-adep"].forEach((id) =>
   document.getElementById(id).addEventListener("input", syncSpatial)
 );
-["sp-on", "sp-ap"].forEach((id) =>
-  document.getElementById(id).addEventListener("change", syncSpatial)
-);
+["sp-on", "sp-ap"].forEach((id) => {
+  const el = document.getElementById(id);
+  el.addEventListener("click", () => {
+    el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"));
+    syncSpatial();
+  });
+});
 function copyProg() {
   const t = "[Chord Progression: " + P.map((p) => disp(p.s)).join(" - ") + "]",
     btn = $("#pb-copy"),

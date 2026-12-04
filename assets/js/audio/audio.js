@@ -252,14 +252,25 @@ function mkBus() {
   apLFO.connect(apLFOGain);
   apLFOGain.connect(apPan.pan);
   apLFO.start();
+  const EQ_FREQS = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
+  const eq = EQ_FREQS.map((f) => {
+    const bf = ctx.createBiquadFilter();
+    bf.type = "peaking";
+    bf.frequency.value = f;
+    bf.Q.value = 1.4;
+    bf.gain.value = 0;
+    return bf;
+  });
+  eq.reduce((a, b) => { a.connect(b); return b; });
   sum.connect(cp);
-  cp.connect(apPan);
+  cp.connect(eq[0]);
+  eq[eq.length - 1].connect(apPan);
   apPan.connect(vol);
   vol.connect(ctx.destination);
   const an = ctx.createAnalyser();
   an.fftSize = 4096;
   vol.connect(an);
-  bus = { inp, vol, rw, dw, fb, dl, cw, cv, ch, an, cp, sum, spatGain, spatPan, apPan, apLFOGain, apLFO };
+  bus = { inp, vol, rw, dw, fb, dl, cw, cv, ch, an, cp, eq, sum, spatGain, spatPan, apPan, apLFOGain, apLFO };
   applyFx();
   meter();
 }
@@ -277,7 +288,7 @@ function applyFx() {
   if (!bus) return;
   const t = ctx.currentTime,
     v = (id) => +$("#" + id).value,
-    on = (id) => $("#" + id).checked,
+    on = (id) => { const e = $("#" + id); return e.tagName === "BUTTON" ? e.getAttribute("aria-pressed") === "true" : e.checked; },
     s = (p, x) => p.setTargetAtTime(x, t, 0.03);
   s(bus.cp.threshold, on("kon") ? v("kth") : 0);
   s(bus.cp.knee, v("kkn"));
@@ -294,6 +305,10 @@ function applyFx() {
     c.o.frequency.value = v("fa") * (1 + i * 0.13);
     s(c.dp.gain, v("fe") / 1000);
   });
+  if (bus.eq) {
+    const eqActive = on("eq-on");
+    bus.eq.forEach((f, i) => s(f.gain, eqActive ? v("eq" + i) : 0));
+  }
 }
 function setReverbSize(s) {
   if (toneReverb) toneReverb.decay = s;
