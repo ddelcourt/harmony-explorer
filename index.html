@@ -26,7 +26,7 @@
     </div>
     <div class="app">
       <aside class="bus" aria-label="Master bus">
-        <h2>Master bus <button class="tip" data-tip="Every sound passes through these effects in parallel, then a compressor and the master fader.">i</button></h2>
+        <h2>Master bus <button class="tip" data-tip="Every sound passes through Reverb, Delay and Chorus in parallel, then Compressor → 8-band EQ → Spatial/Auto-pan → Master fader. Click each section title to toggle that effect on or off.">i</button></h2>
         <div class="fx-row" style="grid-template-columns:1fr 1fr 1fr">
           <div>
             <div class="mh">
@@ -277,6 +277,8 @@
                 Generator</button
               ><button class="tab" role="tab" data-p="p6" aria-selected="false">
                 Synth</button
+              ><button class="tab" id="bus-tab" aria-pressed="false">
+                Master bus</button
               ><button class="tab" role="tab" data-p="p5" aria-selected="false">
                 Save and load</button
               ><button class="tab" role="tab" data-p="p4" aria-selected="false">
@@ -395,7 +397,7 @@
               <div class="ar4">
                 <div class="sb">
                   <label for="nv">Velocity factor <span id="nvv" class="v"></span></label>
-                  <input id="nv" type="range" min="0.3" max="2.5" step="0.05" value="1.85" />
+                  <input id="nv" type="range" min="0.3" max="2.5" step="0.05" value="1.15" />
                 </div>
                 <div class="sb">
                   <label>Random range <span id="nvrv" class="v"></span></label>
@@ -830,13 +832,13 @@
             <div class="hs-hd"><span class="hs-num">02</span><h2>Interface overview</h2></div>
             <p>The app is divided into four zones:</p>
             <dl class="hp">
-              <dt>Top bar</dt><dd>Oscilloscope · Dark mode · Fullscreen · Master bus · Help</dd>
-              <dt>Master bus</dt><dd>Collapsible sidebar — Reverb, Delay, Chorus, Compressor, Volume</dd>
-              <dt>Main panel</dt><dd>Tabs: Chord dictionary · Progression wiki · Generator · Synth · Save &amp; load · Settings</dd>
+              <dt>Top bar</dt><dd>Oscilloscope · Dark mode · Fullscreen · Master bus toggle · Help</dd>
+              <dt>Master bus</dt><dd>Collapsible sidebar — Reverb, Delay, Chorus, 8-band EQ, Compressor, Spatial, Auto-pan, Master volume</dd>
+              <dt>Main panel</dt><dd>Tabs: Chord dictionary · Progression wiki · Generator · Synth · Master bus · Save &amp; load · Settings</dd>
               <dt>Visualizations</dt><dd>Score (grand staff), Piano, Guitar, Sequencer grid</dd>
               <dt>Player bar</dt><dd>Play/Pause · Stop · Loop · BPM · Roll · Play mode · Chord buttons</dd>
             </dl>
-            <div class="hc"><strong>Tip:</strong> Click the <strong>Tune</strong> icon (⚙) in the top right to toggle the master bus sidebar. The bus settings and all other parameters are saved automatically.</div>
+            <div class="hc"><strong>Tip:</strong> Open the master bus sidebar via the <strong>Master bus</strong> tab in the main navigation or the <strong>Tune</strong> icon (⚙) in the top right. Both are toggles — clicking either one opens or closes the sidebar. All settings are saved automatically.</div>
           </section>
 
           <!-- 03 Chord Dictionary -->
@@ -960,20 +962,24 @@
             <p>A lightweight Web Audio oscillator synth — no download, plays immediately.</p>
             <dl class="hp">
               <dt>Waveform</dt><dd>Sine, triangle, sawtooth, or square oscillator type.</dd>
-              <dt>ADSR</dt><dd>Attack (0–2 s), Decay (0–2 s), Sustain (0–1), Release (0–4 s). The graph above the sliders shows the envelope curve in real time. ADSR controls only apply to the built-in synth.</dd>
+              <dt>ADSR</dt><dd>Attack (0–2 s), Decay (0–2 s), Sustain (0–1), Release (0–4 s). The graph above the sliders shows the envelope curve in real time. ADSR controls only apply to the built-in synth — this section is hidden when SpessaSynth is selected.</dd>
             </dl>
           </section>
 
           <!-- 11 Master Bus -->
           <section class="hs" id="hs-bus">
             <div class="hs-hd"><span class="hs-num">11</span><h2>Master bus</h2></div>
-            <p>Open with the <strong>Tune</strong> button (⚙) in the top right. All audio passes through this effects chain: Synth → Reverb + Delay + Chorus (parallel) → Compressor → Master fader.</p>
+            <p>Open via the <strong>Master bus</strong> tab in the main navigation or the <strong>Tune</strong> icon (⚙) in the top right — both toggle the sidebar. All audio passes through this chain: Synth → Reverb + Delay + Chorus (parallel) → Compressor → 8-band EQ → Spatial / Auto-pan → Master fader.</p>
+            <p>Each section header is a clickable toggle button — blue means the effect is active, grey means it is bypassed.</p>
             <dl class="hp">
               <dt>Reverb</dt><dd><strong>Mix</strong> (wet/dry), <strong>Size</strong> (tail length 0.5–4 s)</dd>
               <dt>Delay</dt><dd><strong>Mix</strong>, <strong>Feedback</strong> (0–0.85), <strong>Time</strong> (1/8, dotted 1/8, 1/4, 1/16 — tempo-synced)</dd>
               <dt>Chorus</dt><dd><strong>Mix</strong>, <strong>Rate</strong> (LFO Hz), <strong>Depth</strong> (modulation in ms)</dd>
               <dt>Compressor</dt><dd><strong>Threshold</strong>, <strong>Knee</strong>, <strong>Ratio</strong>, <strong>Attack</strong>, <strong>Release</strong></dd>
-              <dt>Volume &amp; meter</dt><dd>Master fader and real-time stereo VU meter. All settings are saved automatically.</dd>
+              <dt>EQ</dt><dd>8-band peaking equalizer: 63 Hz, 125 Hz, 250 Hz, 500 Hz, 1 kHz, 2 kHz, 4 kHz, 8 kHz. Each band ±12 dB.</dd>
+              <dt>Spatial</dt><dd><strong>Azimuth</strong> (stereo position −90°–+90°), <strong>Distance</strong> (perceived depth), <strong>Spread</strong> (voice width). Uses Tone.js when active.</dd>
+              <dt>Auto-pan</dt><dd><strong>Rate</strong> (LFO speed), <strong>Depth</strong> (pan amount). Oscillates stereo position for a moving effect.</dd>
+              <dt>Master volume &amp; meter</dt><dd>Final output fader and real-time level meter. All settings are saved automatically.</dd>
             </dl>
           </section>
 

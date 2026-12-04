@@ -457,7 +457,12 @@ input[type="range"]::-moz-range-thumb {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: transparent;
+  background: var(--bg);
+}
+#bus-tab[aria-pressed="true"] {
+  color: var(--fg);
+  border-bottom-color: #fff;
+  font-weight: 600;
 }
 .tab {
   height: 42px;
@@ -909,10 +914,8 @@ body.bus-collapsed #pb { right: 0; }
   border-radius: 2px;
   pointer-events: none;
 }
-#adsr-wrap.adsr-disabled .adsr {
-  opacity: 0.4;
-  pointer-events: none;
-  user-select: none;
+#adsr-wrap.adsr-disabled {
+  display: none;
 }
 .adsr {
   --bg: #101012;

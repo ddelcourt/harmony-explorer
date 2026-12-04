@@ -13,8 +13,8 @@ Build any chord, preview it on a piano keyboard and guitar fretboard, see it on 
 - **Progression wiki** — library of classic jazz progressions (ii–V–I, blues, standards, modal)
 - **Algorithmic generator** — seeded pseudo-random progressions by key, scale, style, and length
 - **High-quality audio** — SpessaSynth soundfont engine (GeneralUser GS, ~30 MB, auto-downloaded) or instant built-in Web Audio synth
-- **Master FX bus** — convolution reverb, tempo-synced delay, chorus, compressor, level meter
-- **ADSR envelope** — attack, decay, sustain, release for the built-in synth
+- **Master FX bus** — convolution reverb, tempo-synced delay, chorus, 8-band parametric EQ, compressor, spatial positioning, auto-pan, level meter
+- **ADSR envelope** — attack, decay, sustain, release for the built-in synth (hidden when SpessaSynth is selected)
 - **Velocity control** — base velocity + random range for natural dynamics
 - **Oscilloscope** — full-screen real-time waveform visualizer
 - **Full persistence** — all parameters auto-saved to localStorage, restored on reload

@@ -32,14 +32,19 @@ archive/                Older monolithic versions kept for reference
 
 ### audio.js responsibilities
 - Web Audio context and bus (`AC`, `mkBus`, `applyFx`)
-- Master effects: convolution reverb, delay, chorus, compressor, level meter
-- Built-in polyphonic synth (`INS`, `wave`, `tone`) with ADSR
+- Master effects chain: convolution reverb, tempo-synced delay, chorus → compressor → 8-band peaking EQ (`bus.eq`) → auto-pan → master volume; level meter
+- Spatial positioning (Tone.js `StereoPanner` + `PannerNode`; `applySpatial`, `syncSpatial`)
+- Built-in polyphonic synth (`INS`, `wave`, `tone`) with ADSR (hidden in UI when SpessaSynth is selected)
 - SpessaSynth integration (`spessaEnsureReady`, `spessaLoadSoundFont`, `spessaLoadSoundFontFromUrl`, `spessaTone`)
 - Playback engine (`start`, `stop`, `pump`, `tick`, `strike`)
 - ADSR and compressor UI helpers (`envUI`, `envSet`, `adsrDraw`, `cmpUI`)
 
 ### bootstrap.js responsibilities
 - All DOM event wiring (`onclick`, `onchange`, etc.)
+- Master bus toggle — shared `toggleBus()` wired to both the top-bar icon (`#bus-toggle`) and the **Master bus** tab (`#bus-tab`)
+- Section toggle buttons (`mod-btn`, `aria-pressed`) drive `applyFx()` via unified click handler
+- Spatial/auto-pan sync (`syncSpatial`)
+- Wiki play / "Add to progression" coordination (`_wikiChartOrig`, `_wikiSnapDirty`, `_wikiSnap`)
 - Generator UI (`runGen`, `go`)
 - Chord dictionary sync (`syncCD`, `buildQ`)
 - Play mode control (`setPM`, `syncPM`)

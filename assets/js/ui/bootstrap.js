@@ -201,13 +201,20 @@ $("#chartb").addEventListener("drop", (e) => {
 // Flags used to coordinate wiki play with "Add to progression"
 let _wikiChartOrig = null; // the real chart fn, set while wiki is playing
 let _wikiSnapDirty = false; // true when data-wa was clicked during wiki play
+let _wikiSnap = null; // snapshot of real progression while wiki is playing
 
 $("#wl").onclick = (e) => {
   const wa = e.target.dataset.wa;
   if (wa != null) {
     const w = WIKI[wa],
-      k = $("#wk").value,
-      d = D();
+      k = $("#wk").value;
+    // Always build on top of the real (pre-play) progression, not the
+    // temporary wiki chords that may currently occupy P during playback.
+    const base = _wikiSnap
+      ? { s: _wikiSnap.P.map(p => p.s), b: _wikiSnap.P.map(p => p.b), k: _wikiSnap.P.map(p => p.k) }
+      : D();
+    const d = { s: [...base.s], b: [...base.b], k: [...base.k] };
+    const insertAt = base.s.length; // cursor: first newly added chord
     w.s.forEach((x) => {
       d.s.push(degRoot(k, x[0]) + x[1]);
       d.b.push(x[2]);
@@ -218,13 +225,13 @@ $("#wl").onclick = (e) => {
       return;
     }
     $("#ed-err").textContent = "";
-    // If wiki play overrode chart, restore it before apply() calls it
     if (_wikiChartOrig) {
       chart = _wikiChartOrig;
       _wikiChartOrig = null;
-      _wikiSnapDirty = true; // tell restore loop not to reset P/V/CS
+      _wikiSnapDirty = true;
     }
-    apply(d, P.length);
+    _wikiSnap = null;
+    apply(d, insertAt);
     return;
   }
   const i = e.target.dataset.w;
@@ -233,6 +240,7 @@ $("#wl").onclick = (e) => {
     k = $("#wk").value;
   // Preview-only: play without touching the user's stored progression or chart
   const snap = { P: P.map((p) => ({ ...p })), V: JSON.parse(JSON.stringify(V)), CS: [...CS], cur };
+  _wikiSnap = snap; // expose so "Add" handler can build on the real progression
   const userChartHtml = $("#chartb").innerHTML;
   // Freeze the play-bar chart so wiki chords don't overwrite it during playback
   const _chart = chart;
@@ -256,6 +264,7 @@ $("#wl").onclick = (e) => {
     if (playBtn) { playBtn.classList.remove("wi-playing"); playBtn.blur(); }
     chart = _chart;
     _wikiChartOrig = null;
+    _wikiSnap = null;
     if (!_wikiSnapDirty) {
       P = snap.P; V = snap.V; CS = snap.CS; cur = snap.cur;
       show(cur);
@@ -777,10 +786,14 @@ document.addEventListener("keydown", (e) => {
     $("#clear-popover").hidden = true;
   }
 });
-$("#bus-toggle").onclick = () => {
+function toggleBus() {
   const collapsed = document.body.classList.toggle("bus-collapsed");
   $("#bus-toggle").title = collapsed ? "Show master bus" : "Hide master bus";
-};
+  const busTab = document.getElementById("bus-tab");
+  if (busTab) busTab.setAttribute("aria-pressed", String(!collapsed));
+}
+$("#bus-toggle").onclick = toggleBus;
+document.getElementById("bus-tab").onclick = toggleBus;
 
 // Oscilloscope overlay
 {

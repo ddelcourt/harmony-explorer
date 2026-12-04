@@ -1014,7 +1014,7 @@ function gstate() {
       seed: Math.max(1, Math.floor(+$("#sd").value) || 1),
     },
     vel: {
-      f: +($("#nv")?.value ?? 1.85),
+      f: +($("#nv")?.value ?? 1.15),
       lo: +($("#nvlo")?.value ?? 0.85),
       hi: +($("#nvhi")?.value ?? 1.15),
     },
